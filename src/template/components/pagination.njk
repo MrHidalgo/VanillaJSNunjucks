@@ -1,0 +1,80 @@
+{#
+USAGE:
+{{ ui.pagination({
+  current: 1,
+  total: 10,
+  baseUrl: '/blog?page='
+}) }}
+#}
+
+{% macro pagination(props = {}) %}
+	
+	{% set current  = props.current or 1 %}
+	{% set total    = props.total   or 1 %}
+	{% set baseUrl  = props.baseUrl or '#' %}
+	
+	{% if total > 1 %}
+		<nav aria-label="Pagination" id="pagination">
+			<ul class="pagination flex items-center justify-center gap-2">
+				
+				{# PREV #}
+				<li>
+					{% if current > 1 %}
+						<a href="{{ baseUrl }}{{ current - 1 }}"
+						   class="pagination__btn flex items-center gap-1 min-h-9 px-4 py-2"
+						   aria-label="Previous page">
+							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 12L6 8L10 4" stroke="#A2A3AF" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							<span>Back</span>
+						</a>
+					{% else %}
+						<span class="pagination__btn flex items-center gap-1 min-h-9 px-4 py-2 opacity-40 pointer-events-none" aria-disabled="true">
+							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 12L6 8L10 4" stroke="#A2A3AF" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							<span>Back</span>
+						</span>
+					{% endif %}
+				</li>
+				
+				{# PAGES #}
+				{% for page in range(1, total + 1) %}
+					{% set isCurrent = page == current %}
+					{% set isEdge    = page == 1 or page == total %}
+					{% set isNear    = page >= current - 1 and page <= current + 1 %}
+					
+					{% if isEdge or isNear %}
+						<li>
+							<a href="{{ baseUrl }}{{ page }}"
+							   class="pagination__number paragraphs-small flex items-center justify-center w-9 min-w-9 h-9 rounded-lg
+                      {% if isCurrent %}border border-white/20 bg-brand-70 !text-white{% endif %}"
+							   {% if isCurrent %}aria-current="page"{% endif %}>
+								{{ page }}
+							</a>
+						</li>
+						{% elif page == current - 2 or page == current + 2 %}
+						<li>
+							<span class="pagination__number paragraphs-small flex items-center justify-center w-9 min-w-9 h-9 rounded-lg pointer-events-none" aria-hidden="true">…</span>
+						</li>
+					{% endif %}
+				{% endfor %}
+				
+				{# NEXT #}
+				<li>
+					{% if current < total %}
+						<a href="{{ baseUrl }}{{ current + 1 }}"
+						   class="pagination__btn flex items-center gap-1 min-h-9 px-4 py-2"
+						   aria-label="Next page">
+							<span>Next</span>
+							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 12L10 8L6 4" stroke="#A2A3AF" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						</a>
+					{% else %}
+						<span class="pagination__btn flex items-center gap-1 min-h-9 px-4 py-2 opacity-40 pointer-events-none" aria-disabled="true">
+							<span>Next</span>
+							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 12L10 8L6 4" stroke="#A2A3AF" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						</span>
+					{% endif %}
+				</li>
+			
+			</ul>
+		</nav>
+	{% endif %}
+
+{% endmacro %}

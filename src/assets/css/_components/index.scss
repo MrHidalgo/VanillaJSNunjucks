@@ -1,0 +1,20 @@
+// ─── LAYOUT ───────────────────────────────────────────────────────────────────
+@forward 'header';
+@forward 'footer';
+
+// ─── TYPOGRAPHY ───────────────────────────────────────────────────────────────
+@forward 'typography';
+
+// ─── UI ELEMENTS ──────────────────────────────────────────────────────────────
+@forward 'btn';
+@forward 'label';
+@forward 'logo';
+@forward 'card';
+
+// ─── FORMS ────────────────────────────────────────────────────────────────────
+@forward 'form';
+
+// ─── OVERLAYS / WIDGETS ───────────────────────────────────────────────────────
+@forward 'modal';
+@forward 'dropdown';
+@forward 'carousel';

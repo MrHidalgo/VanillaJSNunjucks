@@ -1,0 +1,75 @@
+@use '../_utilities' as *;
+
+// ─── ROOT ─────────────────────────────────────────────────────────────────────
+html,
+body {
+  &.is-hide-scroll {
+    overflow: hidden;
+    touch-action: none;
+  }
+}
+
+html {
+  -ms-overflow-style: scrollbar;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+// ─── BODY ─────────────────────────────────────────────────────────────────────
+body {
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  
+  > .main {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 0 auto;
+    
+    &[data-main-align='start'] {
+      justify-content: flex-start;
+    }
+    &[data-main-align='end'] {
+      justify-content: flex-end;
+    }
+    &[data-main-align='center'] {
+      justify-content: center;
+    }
+    &[data-main-align='between'] {
+      justify-content: space-between;
+    }
+  }
+}
+
+// ─── SEARCH INPUT RESET ───────────────────────────────────────────────────────
+[type='search'] {
+  -webkit-appearance: textfield;
+  outline-offset: -2px;
+  
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+}
+
+// ─── DISABLED STATE ───────────────────────────────────────────────────────────
+:disabled,
+[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+// ─── PICTURE ──────────────────────────────────────────────────────────────────
+picture {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}

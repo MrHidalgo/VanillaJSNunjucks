@@ -1,0 +1,147 @@
+{# EXAMPLES :::
+
+	1) Input required
+	
+	{{ ui.formControl({
+	  control: 'input',
+	  id: 'email',
+	  name: 'email',
+	  label: 'Email',
+	  type: 'email',
+	  placeholder: 'you@email.com',
+	  required: true,
+	  hint: 'We’ll never share your email.',
+	  attrs: { autocomplete: 'email' }
+	}) }}
+	
+	2) Textarea
+	
+	{{ ui.formControl({
+	  control: 'textarea',
+	  id: 'message',
+	  label: 'Message',
+	  placeholder: 'Write your message...',
+	  value: '',
+	  required: true,
+	  attrs: { rows: 5 }
+	}) }}
+	
+	3) Select
+	
+	{{ ui.formControl({
+	  control: 'select',
+	  id: 'topic',
+	  label: 'Topic',
+	  value: 'support',
+	  options: [
+	    { value: '', label: 'Choose topic' },
+	    { value: 'support', label: 'Support' },
+	    { value: 'sales', label: 'Sales' }
+	  ]
+	}) }}
+
+	4) Error state
+
+	{{ ui.formControl({
+	  id: 'name',
+	  label: 'Name',
+	  required: true,
+	  error: 'Please enter your name'
+	}) }}
+#}
+
+{% macro formControl(props = {}) %}
+	
+	{# base props #}
+	{% set control = props.control or 'input' %} {# input | textarea | select #}
+	{% set id = props.id or props.name or 'field' %}
+	{% set name = props.name or id %}
+	{% set label = props.label or '' %}
+	{% set required = props.required if props.required is not undefined else false %}
+	{% set type = props.type or 'text' %}
+	
+	{# value / placeholder #}
+	{% set value = props.value if props.value is not undefined else '' %}
+	{% set placeholder = props.placeholder or '' %}
+	
+	{# classes #}
+	{% set fieldClass = props.fieldClass or '' %}
+	{% set labelClass = props.labelClass or '' %}
+	{% set controlClass = props.controlClass or '' %}
+	
+	{# helper flags #}
+	{% set disabled = props.disabled if props.disabled is not undefined else false %}
+	{% set readonly = props.readonly if props.readonly is not undefined else false %}
+	
+	{# select options: [{ value:'', label:'', selected:true }] #}
+	{% set options = props.options or [] %}
+	
+	{# "spread" attributes for input/textarea/select #}
+	{% set attrs = props.attrs or {} %}
+	
+	<div class="c-form__field{% if fieldClass %} {{ fieldClass }}{% endif %}">
+		
+		{% if label %}
+			<label for="{{ id }}" class="c-form__label{% if labelClass %} {{ labelClass }}{% endif %}">
+				{{ label }}
+				{% if required %}
+					<span class="c-form__required paragraphs-medium leading-0 !text-red-70" aria-hidden="true">*</span>
+				{% endif %}
+			</label>
+		{% endif %}
+		
+		{% if control == 'input' %}
+			<input
+				type="{{ type }}"
+				id="{{ id }}"
+				name="{{ name }}"
+				class="c-form__control{% if controlClass %} {{ controlClass }}{% endif %}{% if error %} is-error{% endif %}"
+				{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+				{% if value is not string or value != '' %} value="{{ value }}"{% endif %}
+				{% if required %} required{% endif %}
+				{% if disabled %} disabled{% endif %}
+				{% if readonly %} readonly{% endif %}
+        {% for key, val in attrs %}
+          {{ key }}="{{ val }}"
+				{% endfor %}
+			>
+		
+		{% elseif control == 'textarea' %}
+			<textarea
+				id="{{ id }}"
+				name="{{ name }}"
+				class="c-form__control c-form__control--textarea{% if controlClass %} {{ controlClass }}{% endif %}{% if error %} is-error{% endif %}"
+				{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+				{% if required %} required{% endif %}
+				{% if disabled %} disabled{% endif %}
+				{% if readonly %} readonly{% endif %}
+        {% for key, val in attrs %}
+          {{ key }}="{{ val }}"
+				{% endfor %}
+			>{{ value }}</textarea>
+		
+		{% else %}
+			<select
+				id="{{ id }}"
+				name="{{ name }}"
+				class="c-form__control c-form__control--select{% if controlClass %} {{ controlClass }}{% endif %}{% if error %} is-error{% endif %}"
+				{% if required %} required{% endif %}
+				{% if disabled %} disabled{% endif %}
+        {% for key, val in attrs %}
+          {{ key }}="{{ val }}"
+				{% endfor %}
+			>
+				{% for opt in options %}
+					{% set optValue = opt.value if opt.value is not undefined else '' %}
+					{% set optLabel = opt.label if opt.label is not undefined else '' %}
+					{% set selected = opt.selected if opt.selected is not undefined else (optValue == value) %}
+					<option value="{{ optValue }}"{% if selected %} selected{% endif %}>
+						{{ optLabel }}
+					</option>
+				{% endfor %}
+			</select>
+		{% endif %}
+	
+	</div>
+
+{% endmacro %}

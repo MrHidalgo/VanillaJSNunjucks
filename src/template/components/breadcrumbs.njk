@@ -1,0 +1,47 @@
+{% import "src/template/components/paragraphs.njk" as paragraphs %}
+
+{#
+USAGE:
+{{ ui.breadcrumbs({
+  items: [
+	{ label: 'Home',     href: '/' },
+	{ label: 'Blog',     href: '/blog' },
+	{ label: 'Article'  }
+  ],
+  className: 'mb-4'
+}) }}
+#}
+
+{% macro breadcrumbs(props = {}) %}
+	
+	{% set items    = props.items or [] %}
+	{% set className = props.className or '' %}
+	
+	<nav aria-label="Breadcrumb">
+		<ol class="overflow-hidden c-breadcrumbs flex flex-wrap items-center gap-2 {{ className }}">
+			{% for item in items %}
+				
+				{% set isLast = loop.last %}
+				
+				<li class="flex items-center gap-2">
+					
+					{% if isLast %}
+						<span class="paragraphs-small text-neutral-40" aria-current="page">
+							{{ item.label }}
+						</span>
+					{% else %}
+						<a href="{{ item.href or '#' }}" class="paragraphs-small hover:underline">
+							{{ item.label }}
+						</a>
+						
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<path d="M6 12L10 8L6 4" stroke="#A2A3AF" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+					{% endif %}
+				
+				</li>
+			{% endfor %}
+		</ol>
+	</nav>
+
+{% endmacro %}

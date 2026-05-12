@@ -1,0 +1,8 @@
+{
+  "trailingComma": "none",
+  "singleQuote": true,
+  "endOfLine": "lf",
+  "htmlWhitespaceSensitivity": "ignore",
+  "tabWidth": 2,
+  "plugins": ["prettier-plugin-tailwindcss"]
+}

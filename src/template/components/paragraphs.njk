@@ -1,0 +1,12 @@
+{% macro paragraphs(props = {}) %}
+	
+	{% set tag        = props.tag   or 'p' %}
+	{% set size       = props.size  or 'medium' %}
+	{% set value      = props.value or '' %}
+	{% set extraClass = props.class or '' %}
+	
+	<{{ tag }} class="paragraphs-{{ size }}{% if extraClass %} {{ extraClass }}{% endif %}">
+	{{ value | safe }}
+	</{{ tag }}>
+
+{% endmacro %}

@@ -1,0 +1,36 @@
+// ─── GRID CONTAINER ───────────────────────────────────────────────────────────
+%grid {
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+// ─── IMAGE COVER ──────────────────────────────────────────────────────────────
+%img-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+// ─── VISUALLY HIDDEN (accessibility) ─────────────────────────────────────────
+%sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+// ─── FLEX CENTER ──────────────────────────────────────────────────────────────
+%flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

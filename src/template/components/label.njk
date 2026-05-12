@@ -1,0 +1,58 @@
+{#
+USAGE:
+
+Single label:
+{{ ui.label({ tag: 'p', value: 'News', wrapper: false, labelClasses: 'mb-2' }) }}
+
+Group of labels:
+{{ ui.label({
+  items: [
+	{ tag: 'span', value: 'Featured' },
+	{ tag: 'span', value: 'Case Study' },
+	{ tag: 'a',    href: '/design', value: 'Design' }
+  ],
+  wrapper: true,
+  wrapperClasses: 'mb-3',
+  groupClass: 'flex flex-wrap items-center gap-2'
+}) }}
+#}
+
+{% macro labelEl(props = {}) %}
+	{% set tag          = props.tag          or 'span' %}
+	{% set value        = props.value        or 'Label' %}
+	{% set labelClasses = props.labelClasses or '' %}
+	{% set href         = props.href         or '#' %}
+	{% set type         = props.type         or 'button' %}
+	
+	<{{ tag }}
+	{% if tag == 'a' %}href="{{ href }}"{% endif %}
+	{% if tag == 'button' %}type="{{ type }}"{% endif %}
+	class="c-label{% if labelClasses %} {{ labelClasses }}{% endif %}"
+	>{{ value | safe }}</{{ tag }}>
+{% endmacro %}
+
+{% macro label(props = {}) %}
+	{% set wrapper        = props.wrapper        if props.wrapper is not undefined else true %}
+	{% set wrapperClasses = props.wrapperClasses or '' %}
+	{% set items          = props.items          or [] %}
+	{% set groupClass     = props.groupClass     or 'flex flex-wrap items-center gap-2' %}
+	
+	{% if items and items.length %}
+		{% if wrapper %}
+			<div class="c-label__wrapper {{ groupClass }}{% if wrapperClasses %} {{ wrapperClasses }}{% endif %}">
+				{% for item in items %}{{ labelEl(item) }}{% endfor %}
+			</div>
+		{% else %}
+			{% for item in items %}{{ labelEl(item) }}{% endfor %}
+		{% endif %}
+	
+	{% else %}
+		{% if wrapper %}
+			<div class="c-label__wrapper{% if wrapperClasses %} {{ wrapperClasses }}{% endif %}">
+				{{ labelEl(props) }}
+			</div>
+		{% else %}
+			{{ labelEl(props) }}
+		{% endif %}
+	{% endif %}
+{% endmacro %}

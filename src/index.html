@@ -1,0 +1,268 @@
+{# ─── PAGE VARIABLES ─────────────────────────────────────────────────────── #}
+{# site.* доступний глобально з site.json через vite.config.js            #}
+{# page-level змінні задаються через {% set %} після {% extends %}         #}
+
+{% extends "src/template/layouts/base.njk" %}
+
+{% set title           = site.name + " | Home" %}
+{% set lang            = "en" %}
+{% set metaDescription = "Short description of this specific page for SEO." %}
+{# {% set mainAlign    = "start" %} #}
+{# {% set metaImage    = "/assets/images/og-home.jpg" %} #}
+
+{% import "src/template/components/heading.njk"     as heading %}
+{% import "src/template/components/paragraphs.njk"  as p %}
+{% import "src/template/components/action.njk"      as action %}
+{% import "src/template/components/label.njk"       as ui %}
+{% import "src/template/components/breadcrumbs.njk" as nav %}
+{% import "src/template/components/pagination.njk"  as pg %}
+
+{% block content %}
+	
+	{# ─── HERO ──────────────────────────────────────────────────────────────── #}
+	<section class="py-24 max-md:py-12">
+		<div class="c-grid">
+			
+			{{ ui.label({ tag: 'span', value: 'Template Demo', wrapper: false, labelClasses: 'mb-6' }) }}
+			
+			{{ heading.heading({ level: 1, value: 'Vanilla JS &<br>Nunjucks Starter', class: 'mb-6 max-w-2xl' }) }}
+			
+			{{ p.paragraphs({ size: 'large', value: 'A clean, fast, scalable starter template.<br>Vite · SCSS · Tailwind v4 · Nunjucks.', class: 'mb-8 max-w-xl' }) }}
+			
+			{{ action.action({
+				items: [
+					{ tag: 'a', href: '#components', value: 'See Components', size: 'medium', mod: 'default' },
+					{ tag: 'a', href: '#', value: 'GitHub', size: 'medium', mod: 'outline' }
+				],
+				align: 'start',
+				wrapperClasses: 'gap-3'
+			}) }}
+		
+		</div>
+	</section>
+	
+	{# ─── BREADCRUMBS ────────────────────────────────────────────────────────── #}
+	<section class="py-8 border-t border-neutral-10">
+		<div class="c-grid">
+			{{ heading.heading({ level: 2, value: 'Breadcrumbs', classMod: 4, class: 'mb-4' }) }}
+			{{ nav.breadcrumbs({
+				items: [
+					{ label: 'Home',       href: '/' },
+					{ label: 'Components', href: '/components' },
+					{ label: 'Breadcrumbs' }
+				]
+			}) }}
+		</div>
+	</section>
+	
+	{# ─── BUTTONS ────────────────────────────────────────────────────────────── #}
+	<section id="components" class="py-16 border-t border-neutral-10">
+		<div class="c-grid">
+			
+			{{ heading.heading({ level: 2, value: 'Buttons', classMod: 4, class: 'mb-8' }) }}
+			
+			<div class="flex flex-wrap gap-4 mb-6">
+				{{ action.action({ noWrapper: true, tag: 'button', type: 'button', value: 'Default Large',  size: 'large',  mod: 'default' }) }}
+				{{ action.action({ noWrapper: true, tag: 'button', type: 'button', value: 'Default Medium', size: 'medium', mod: 'default' }) }}
+				{{ action.action({ noWrapper: true, tag: 'button', type: 'button', value: 'Default Small',  size: 'small',  mod: 'default' }) }}
+			</div>
+			
+			<div class="flex flex-wrap gap-4 mb-6">
+				{{ action.action({ noWrapper: true, tag: 'a', href: '#', value: 'Outline Large',  size: 'large',  mod: 'outline' }) }}
+				{{ action.action({ noWrapper: true, tag: 'a', href: '#', value: 'Outline Medium', size: 'medium', mod: 'outline' }) }}
+				{{ action.action({ noWrapper: true, tag: 'a', href: '#', value: 'Outline Small',  size: 'small',  mod: 'outline' }) }}
+			</div>
+			
+			<div class="flex flex-wrap gap-4">
+				{{ action.action({ noWrapper: true, tag: 'button', type: 'button', value: 'Grey Medium',     size: 'medium', mod: 'grey' }) }}
+				{{ action.action({ noWrapper: true, tag: 'button', type: 'button', value: 'With Arrow',      size: 'medium', mod: 'default', withArrow: true }) }}
+			</div>
+		
+		</div>
+	</section>
+	
+	{# ─── LABELS ─────────────────────────────────────────────────────────────── #}
+	<section class="py-16 border-t border-neutral-10">
+		<div class="c-grid">
+			
+			{{ heading.heading({ level: 2, value: 'Labels', classMod: 4, class: 'mb-8' }) }}
+			
+			{{ ui.label({
+				items: [
+					{ tag: 'span', value: 'Design' },
+					{ tag: 'span', value: 'Development' },
+					{ tag: 'a',    href: '#', value: 'Strategy' },
+					{ tag: 'span', value: 'Branding' }
+				],
+				wrapper: true,
+				groupClass: 'flex flex-wrap items-center gap-2'
+			}) }}
+		
+		</div>
+	</section>
+	
+	{# ─── TYPOGRAPHY ─────────────────────────────────────────────────────────── #}
+	<section class="py-16 border-t border-neutral-10">
+		<div class="c-grid">
+			
+			{{ heading.heading({ level: 2, value: 'Typography', classMod: 4, class: 'mb-8' }) }}
+			
+			{{ heading.heading({ level: 1, value: 'Heading H1',  classMod: 1 }) }}
+			{{ heading.heading({ level: 2, value: 'Heading H2',  classMod: 2 }) }}
+			{{ heading.heading({ level: 3, value: 'Heading H3',  classMod: 3 }) }}
+			{{ heading.heading({ level: 4, value: 'Heading H4',  classMod: 4 }) }}
+			{{ heading.heading({ level: 5, value: 'Heading H5',  classMod: 5 }) }}
+			{{ heading.heading({ level: 6, value: 'Heading H6',  classMod: 6 }) }}
+			
+			<div class="mt-8 flex flex-col gap-2">
+				{{ p.paragraphs({ size: 'large',  value: 'Paragraphs — large. Lorem ipsum dolor sit amet, consectetur adipiscing elit.' }) }}
+				{{ p.paragraphs({ size: 'medium', value: 'Paragraphs — medium. Lorem ipsum dolor sit amet, consectetur adipiscing elit.' }) }}
+				{{ p.paragraphs({ size: 'small',  value: 'Paragraphs — small. Lorem ipsum dolor sit amet, consectetur adipiscing elit.' }) }}
+			</div>
+			
+			<div class="mt-6 flex flex-col gap-1">
+				<p class="label-large">label-large — 14px / 500</p>
+				<p class="label-medium">label-medium — 12px / 500</p>
+				<p class="label-small">label-small — 11px / 500</p>
+			</div>
+		
+		</div>
+	</section>
+	
+	{# ─── MODAL ──────────────────────────────────────────────────────────────── #}
+	<section class="py-16 border-t border-neutral-10">
+		<div class="c-grid">
+			
+			{{ heading.heading({ level: 2, value: 'Modal', classMod: 4, class: 'mb-8' }) }}
+			
+			{{ action.action({
+				noWrapper: true,
+				tag: 'button',
+				type: 'button',
+				value: 'Open Modal',
+				size: 'medium',
+				mod: 'default',
+				btnClasses: 'data-[modal-id]',
+				btnContentClasses: ''
+			}) }}
+			
+			{# raw button to avoid macro limitation with custom attrs #}
+			<button
+				type="button"
+				class="c-btn"
+				data-size="medium"
+				data-mod="default"
+				c-modal-js
+				data-modal-id="demo-modal"
+			>
+				<span class="c-btn__content">Open Modal</span>
+			</button>
+		
+		</div>
+	</section>
+	
+	<div class="c-modal" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+		<div class="c-modal__container">
+			<div class="c-modal__content">
+				<button class="c-modal__close" c-modal-close-js aria-label="Close modal">
+					<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1L13 13M13 1L1 13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+				</button>
+				{{ heading.heading({ level: 3, value: 'Modal Title', classMod: 4, class: '!text-white mb-4' }) }}
+				{{ p.paragraphs({ size: 'medium', value: 'This is a demo modal. Press Escape or click outside to close.', class: '!text-white/70' }) }}
+			</div>
+		</div>
+	</div>
+	
+	{# ─── ACCORDION ──────────────────────────────────────────────────────────── #}
+	<section class="py-16 border-t border-neutral-10">
+		<div class="c-grid">
+			
+			{{ heading.heading({ level: 2, value: 'Accordion', classMod: 4, class: 'mb-8' }) }}
+			
+			<div data-accordion class="flex flex-col gap-2 max-w-2xl">
+				
+				{% set faqItems = [
+					{ q: 'What is this template?',        a: 'A modern static site starter using Vite, SCSS, Tailwind v4, and Nunjucks for HTML templating.' },
+					{ q: 'How do I add a new page?',      a: 'Create a new .html file inside src/ and extend the base layout with {% extends "src/template/layouts/base.njk" %}.' },
+					{ q: 'Can I use TypeScript?',         a: 'Yes — rename main.js to main.ts and add typescript to devDependencies. Vite handles it natively.' }
+				] %}
+				
+				{% for item in faqItems %}
+					<div data-accordion-item class="border border-neutral-10 rounded-xl overflow-hidden">
+						<button
+							data-accordion-toggle
+							class="w-full flex items-center justify-between gap-4 px-6 py-4 text-left label-large"
+						>
+							{{ item.q }}
+							<svg class="flex-shrink-0 transition-transform duration-200 [data-accordion-item.is-active_&]:rotate-180"
+							     width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+								<path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+						</button>
+						<div data-accordion-content style="max-height: 0; overflow: hidden; transition: max-height 0.3s ease;">
+							<div class="px-6 pb-5">
+								{{ p.paragraphs({ size: 'medium', value: item.a }) }}
+							</div>
+						</div>
+					</div>
+				{% endfor %}
+			
+			</div>
+		
+		</div>
+	</section>
+	
+	{# ─── FORM ───────────────────────────────────────────────────────────────── #}
+	<section class="py-16 border-t border-neutral-10">
+		<div class="c-grid">
+			
+			{{ heading.heading({ level: 2, value: 'Form Validation', classMod: 4, class: 'mb-8' }) }}
+			
+			<form data-validate class="max-w-md flex flex-col gap-0">
+				
+				<div class="c-form__field">
+					<label for="f-name" class="c-form__label">Full Name</label>
+					<input
+						id="f-name"
+						type="text"
+						name="full_name"
+						class="c-form__control"
+						placeholder="John Doe"
+						required
+						data-validate-type="full_name"
+					>
+				</div>
+				
+				<div class="c-form__field">
+					<label for="f-email" class="c-form__label">Email</label>
+					<input
+						id="f-email"
+						type="email"
+						name="email"
+						class="c-form__control"
+						placeholder="john@example.com"
+						required
+					>
+				</div>
+				
+				<div class="c-form__field mt-4">
+					{{ action.action({ noWrapper: true, tag: 'button', type: 'submit', value: 'Submit', size: 'medium', mod: 'default' }) }}
+				</div>
+			
+			</form>
+		
+		</div>
+	</section>
+	
+	{# ─── PAGINATION ─────────────────────────────────────────────────────────── #}
+	<section class="py-16 border-t border-neutral-10">
+		<div class="c-grid">
+			
+			{{ heading.heading({ level: 2, value: 'Pagination', classMod: 4, class: 'mb-8' }) }}
+			
+			{{ pg.pagination({ current: 3, total: 10, baseUrl: '?page=' }) }}
+		
+		</div>
+	</section>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{#
+─── ЗМІННІ СТОРІНКИ ───────────────────────────────────────────────────────
+Глобальні змінні (з src/template/data/site.json):
+  site.name | site.url | site.description | site.ogImage
+  site.themeColor | site.googleFont | site.socials.*
+  → автоматично доступні у всіх шаблонах через vite.config.js
+
+Page-level змінні — передаються через {% set %} у .html файлі
+ПІСЛЯ рядка {% extends %} (на відміну від глобальних):
+  title           {string}  — <title> та og:title
+  lang            {string}  — атрибут lang у <html>, за замовч. 'en'
+  mainAlign       {string}  — 'start' (за замовч. flex center)
+  metaTitle       {string}  — якщо відрізняється від title
+  metaDescription {string}  — og/twitter description
+  metaImage       {string}  — /assets/images/og-page.jpg
+  metaRobots      {string}  — 'noindex, nofollow' тощо
+  pageUrl         {string}  — canonical URL /about, /blog/post-1
+──────────────────────────────────────────────────────────────────────────
+#}
+<!DOCTYPE html>
+<html lang="{{ lang or 'en' }}">
+<head>
+	{% block meta %}
+		{% include "src/template/utilities/meta.njk" %}
+	{% endblock %}
+	
+	{% block font %}
+		{% include "src/template/utilities/font.njk" %}
+	{% endblock %}
+	
+	{% block favicon %}
+		{% include "src/template/utilities/favicon.njk" %}
+	{% endblock %}
+	
+	{% block stylesheets %}
+		{% include "src/template/utilities/stylesheets.njk" %}
+	{% endblock %}
+	
+	<title>{{ title or site.name or 'SiteName' }}</title>
+</head>
+<body>
+
+<!-- HEADER -->
+{% block header %}
+	{% include "src/template/components/header.njk" %}
+{% endblock %}
+<!-- /HEADER -->
+
+<!-- MAIN -->
+<main id="main" class="main" {% if mainAlign %}data-main-align="{{ mainAlign }}"{% endif %}>
+	<div class="main__wrapper">
+		{% block content %}{% endblock %}
+	</div>
+</main>
+<!-- /MAIN -->
+
+<!-- FOOTER -->
+{% block footer %}
+	{% include "src/template/components/footer.njk" %}
+{% endblock %}
+<!-- /FOOTER -->
+
+{% block scripts %}
+	{% include "src/template/utilities/scripts.njk" %}
+{% endblock %}
+
+</body>
+</html>

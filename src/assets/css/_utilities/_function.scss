@@ -1,0 +1,48 @@
+@use 'sass:map';
+@use 'sass:math';
+
+// Convert Figma letter-spacing (unitless/1000) → px
+@function letter-spacing-convert($unit, $fontSize) {
+  @return math.div($unit * $fontSize, 1000) * 1px;
+}
+
+// Convert Figma line-height (px) → unitless ratio
+@function line-height-convert($unit, $fontSize) {
+  @return math.div($unit, $fontSize);
+}
+
+// Strip unit from a value: 16px → 16
+@function strip-unit($value) {
+  @return math.div($value, $value * 0 + 1);
+}
+
+// px → em
+@function to-em($pixels, $context: 16px) {
+  @if unitless($pixels) { $pixels: $pixels * 1px; }
+  @if unitless($context) { $context: $context * 1px; }
+  @return math.div($pixels, $context) * 1em;
+}
+
+// px → rem
+@function to-rem($size) {
+  @return math.div(strip-unit($size), 16) * 1rem;
+}
+
+// Deep map getter: get-value($map, 'key1', 'key2')
+@function get-value($map, $keys...) {
+  @if length($keys) == 0 {
+    @error 'get-value(): $keys is empty.';
+  }
+  @each $key in $keys {
+    $map: map.get($map, $key);
+  }
+  @return $map;
+}
+
+// Safe deep map getter with error
+@function return-value($object, $name, $key) {
+  @if map.has-key($object, $name) and map.has-key(map.get($object, $name), $key) {
+    @return map.get(map.get($object, $name), $key);
+  }
+  @error "return-value(): key '#{$key}' not found in '#{$name}'.";
+}

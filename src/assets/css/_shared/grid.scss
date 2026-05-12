@@ -1,0 +1,19 @@
+@use '../_utilities' as *;
+
+$grid-max-width:    1312px;
+$grid-padding:      16px;
+
+.c-grid {
+	@extend %grid;
+	max-width: $grid-max-width;
+	padding-inline: $grid-padding;
+	
+	&--sm  { max-width: 960px; }
+	&--lg  { max-width: 1440px; }
+	
+	&--fluid {
+		@extend %grid;
+		max-width: 100%;
+		padding-inline: $grid-padding;
+	}
+}

@@ -1,0 +1,13 @@
+{
+  "name": "SiteName Nunjucks Template",
+  "description": "SiteName description — lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+  "url": "https://sitename.com",
+  "ogImage": "/assets/images/og-image.jpg",
+  "themeColor": "#ffffff",
+  "googleFont": "https://fonts.googleapis.com/css2?family=Funnel+Sans:ital,wght@0,300..800;1,300..800&display=swap",
+  "socials": {
+    "facebook": "#",
+    "linkedin": "#",
+    "twitter": "#"
+  }
+}

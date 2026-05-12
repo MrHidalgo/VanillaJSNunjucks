@@ -1,0 +1,75 @@
+{#
+USAGE:
+
+Single button:
+{{ ui.action({ tag: 'a', href: '/about', value: 'About', size: 'large', mod: 'default' }) }}
+
+Group of buttons:
+{{ ui.action({
+  align: 'between',
+  wrapperClasses: 'gap-3',
+  items: [
+	{ tag: 'a',      href: '/pricing', value: 'Pricing',  mod: 'default' },
+	{ tag: 'button', type: 'button',   value: 'Contact',  mod: 'default', withArrow: true }
+  ]
+}) }}
+
+Without wrapper (embed inside any layout):
+<div class="flex gap-2">
+  {{ ui.action({ noWrapper: true, tag: 'a', href: '#', value: 'One' }) }}
+  {{ ui.action({ noWrapper: true, tag: 'a', href: '#', value: 'Two' }) }}
+</div>
+#}
+
+{% macro actionEl(props = {}) %}
+	{% set tag              = props.tag             or 'a' %}
+	{% set type             = props.type            or 'button' %}
+	{% set href             = props.href            or '#' %}
+	{% set size             = props.size            or 'medium' %}
+	{% set mod              = props.mod             or 'default' %}
+	{% set value            = props.value           or 'Button' %}
+	{% set withArrow        = props.withArrow        if props.withArrow is not undefined else false %}
+	{% set btnClasses       = props.btnClasses       or '' %}
+	{% set btnContentClasses = props.btnContentClasses or '' %}
+	
+	<{{ tag }}
+	{% if tag == 'button' %}type="{{ type }}"{% endif %}
+	{% if tag == 'a' %}href="{{ href }}"{% endif %}
+	class="c-btn{% if withArrow %} c-btn--arrow{% endif %}{% if btnClasses %} {{ btnClasses }}{% endif %}"
+	data-size="{{ size }}"
+	data-mod="{{ mod }}"
+	>
+	<span class="c-btn__content{% if btnContentClasses %} {{ btnContentClasses }}{% endif %}">
+		{{ value | safe }}
+		{% if withArrow %}
+			<i class="c-btn__arrow" aria-hidden="true">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<path d="M6 18L18 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+					<path d="M8.25 6H18V15.75" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</i>
+		{% endif %}
+	</span>
+	</{{ tag }}>
+{% endmacro %}
+
+{% macro action(props = {}) %}
+	{% set align          = props.align          or 'center' %}
+	{% set wrapperClasses = props.wrapperClasses or '' %}
+	{% set items          = props.items          or [] %}
+	{% set noWrapper      = props.noWrapper      if props.noWrapper is not undefined else false %}
+	
+	{% if items and items.length %}
+		<div class="c-btn__wrapper{% if wrapperClasses %} {{ wrapperClasses }}{% endif %}" data-align="{{ align }}">
+			{% for item in items %}{{ actionEl(item) }}{% endfor %}
+		</div>
+		
+		{% elif noWrapper %}
+		{{ actionEl(props) }}
+	
+	{% else %}
+		<div class="c-btn__wrapper{% if wrapperClasses %} {{ wrapperClasses }}{% endif %}" data-align="{{ align }}">
+			{{ actionEl(props) }}
+		</div>
+	{% endif %}
+{% endmacro %}

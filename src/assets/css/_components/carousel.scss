@@ -1,0 +1,23 @@
+@use '../_utilities' as *;
+
+.swiper {
+	&-pagination {
+		&-bullet {
+			opacity: 1;
+			width: 100px;
+			height: 8px;
+			border-radius: 10rem;
+			margin-inline: 8px !important;
+			background-color: var(--color-brand-20);
+			@include transition(background-color, width);
+			
+			@include adaptive(767) {
+				width: 100%;
+			}
+			
+			&-active {
+				background-color: var(--color-brand-70);
+			}
+		}
+	}
+}

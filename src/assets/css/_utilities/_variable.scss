@@ -1,0 +1,15 @@
+// ─── SCSS VARIABLES ───────────────────────────────────────────────────────────
+// Use these only inside SCSS (mixins, functions, @if).
+// For runtime theming use CSS custom properties in style.css @theme {}.
+
+// Base palette (mirrors @theme in style.css)
+$c-white:   #fff;
+$c-black:   #000;
+
+// Semantic
+$c-success: #027A48;
+$c-info:    #33b5e5;
+$c-warning: #f5a623;
+$c-error:   #e02020;
+
+$c-gray:    #cccccc;

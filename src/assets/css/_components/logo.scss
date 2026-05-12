@@ -1,0 +1,16 @@
+.c-logo {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	text-decoration: none;
+	
+	img,
+	svg {
+		display: block;
+		width: auto;
+		height: 100%;
+	}
+	
+	&--header { height: 32px; }
+	&--footer { height: 28px; }
+}

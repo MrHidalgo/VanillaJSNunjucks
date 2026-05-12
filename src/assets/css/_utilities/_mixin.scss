@@ -1,0 +1,195 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
+
+// ─── LAYOUT ───────────────────────────────────────────────────────────────────
+
+@mixin dimensions($width, $height: $width) {
+	width: $width;
+	height: $height;
+}
+
+@mixin margin-auto {
+	margin-right: auto;
+	margin-left: auto;
+}
+
+// ─── PSEUDO ───────────────────────────────────────────────────────────────────
+
+@mixin pseudo($display: block, $pos: absolute, $content: '') {
+	content: $content;
+	display: $display;
+	position: $pos;
+}
+
+// ─── POSITIONING ──────────────────────────────────────────────────────────────
+
+@mixin centered($prop: absolute, $position: both) {
+	position: $prop;
+	
+	@if $position == 'vertical' {
+		top: 50%;
+		transform: translateY(-50%);
+	} @else if $position == 'horizontal' {
+		left: 50%;
+		transform: translateX(-50%);
+	} @else {
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+	}
+}
+
+// ─── FORMS ────────────────────────────────────────────────────────────────────
+
+@mixin input-placeholder {
+	&::placeholder         { @content; }
+	&:-ms-input-placeholder { @content; }
+	&::-ms-input-placeholder { @content; }
+}
+
+// ─── TRANSITIONS ──────────────────────────────────────────────────────────────
+
+// Usage: @include transition(opacity, transform);
+// Usage: @include transition(opacity 0.3s, transform 0.5s ease);
+@mixin transition($props...) {
+	$list: ();
+	
+	@each $prop in $props {
+		// if user passed a shorthand like "opacity 0.3s ease", keep as-is
+		@if list.length($prop) > 1 {
+			$list: list.append($list, $prop, comma);
+		} @else {
+			$list: list.append($list, $prop 0.3s ease-in-out, comma);
+		}
+	}
+	
+	transition: $list;
+}
+
+// ─── GRADIENTS ────────────────────────────────────────────────────────────────
+
+@mixin background-gradient($start, $end, $orientation: horizontal) {
+	background: $start;
+	
+	@if $orientation == 'vertical' {
+		background: linear-gradient(to bottom, $start, $end);
+	} @else if $orientation == 'horizontal' {
+		background: linear-gradient(to right, $start, $end);
+	} @else {
+		background: radial-gradient(ellipse at center, $start, $end);
+	}
+}
+
+// ─── TYPOGRAPHY ───────────────────────────────────────────────────────────────
+
+@mixin font-size($size) {
+	font-size: $size;
+	font-size: to-rem($size);
+}
+
+// ─── FLUID TYPOGRAPHY ─────────────────────────────────────────────────────────
+
+// Modern clamp-based fluid scaling.
+// Usage: @include fluid(font-size, 320px, 1440px, 16px, 24px);
+@mixin fluid($properties, $min-vw, $max-vw, $min-value, $max-value) {
+	@each $property in $properties {
+		#{$property}: $min-value;
+	}
+	
+	@media (min-width: $min-vw) {
+		$delta-value: $max-value - $min-value;
+		$delta-vw: $max-vw - $min-vw;
+		
+		@each $property in $properties {
+			#{$property}: calc(#{$min-value} + #{$delta-value} * (100vw - #{$min-vw}) / #{$delta-vw});
+		}
+	}
+	
+	@media (min-width: $max-vw) {
+		@each $property in $properties {
+			#{$property}: $max-value;
+		}
+	}
+}
+
+// Fluid with clamp() + media query fallback for older browsers.
+// Usage: @include fluid-hybrid(font-size, 320px, 1440px, 16px, 24px);
+@mixin fluid-hybrid($properties, $min-vw, $max-vw, $min-value, $max-value) {
+	$slope: math.div($max-value - $min-value, $max-vw - $min-vw);
+	$y-intercept: $min-value - $slope * $min-vw;
+	
+	@each $property in $properties {
+		#{$property}: $min-value;
+		
+		@media (min-width: math.div($min-vw + $max-vw, 2)) {
+			#{$property}: $min-value + math.div($max-value - $min-value, 2);
+		}
+		
+		@media (min-width: $max-vw) {
+			#{$property}: $max-value;
+		}
+		
+		#{$property}: clamp(#{$min-value}, calc(#{$y-intercept} + #{$slope * 100}vw), #{$max-value});
+	}
+}
+
+// ─── FONTS ────────────────────────────────────────────────────────────────────
+
+// Usage: @include font-face('Inter', '../fonts/Inter', 400);
+// Usage: @include font-face('Inter', '../fonts/Inter-Bold', 700);
+@mixin font-face($family, $path, $weight: 400, $style: normal) {
+	@font-face {
+		font-family: string.quote($family);
+		src:
+				url('#{$path}.woff2') format('woff2'),
+				url('#{$path}.woff')  format('woff');
+		font-weight: $weight;
+		font-style: $style;
+		font-display: swap;
+	}
+}
+
+// ─── MEDIA QUERIES ────────────────────────────────────────────────────────────
+
+// Max-width breakpoint shorthand.
+// Usage: @include adaptive(767) { ... }
+@mixin adaptive($val) {
+	@media screen and (max-width: #{$val}px) {
+		@content;
+	}
+}
+
+// Min-width breakpoint shorthand.
+// Usage: @include from(1024) { ... }
+@mixin from($val) {
+	@media screen and (min-width: #{$val}px) {
+		@content;
+	}
+}
+
+// Arbitrary media query.
+// Usage: @include respond-to('(max-width: 600px) and (orientation: landscape)') { ... }
+@mixin respond-to($val) {
+	@media screen and #{$val} {
+		@content;
+	}
+}
+
+// ─── ANIMATIONS ───────────────────────────────────────────────────────────────
+
+// Simple from/to keyframe generator.
+// Usage: @include keyframes(fadeIn, (opacityStart: 0, opacityEnd: 1));
+@mixin keyframes($name, $options: ()) {
+	@keyframes #{$name} {
+		from {
+			opacity: map.get($options, opacityStart);
+			transform: map.get($options, transformStart);
+		}
+		to {
+			opacity: map.get($options, opacityEnd);
+			transform: map.get($options, transformEnd);
+		}
+	}
+}

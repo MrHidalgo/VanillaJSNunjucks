@@ -1,0 +1,12 @@
+{% macro heading(props = {}) %}
+	
+	{% set level     = props.level    or 2 %}
+	{% set classMod  = props.classMod or level %}
+	{% set value     = props.value    or '' %}
+	{% set extraClass = props.class   or '' %}
+	
+	<h{{ level }} class="heading-h{{ classMod }}{% if extraClass %} {{ extraClass }}{% endif %}">
+		{{ value | safe }}
+	</h{{ level }}>
+
+{% endmacro %}

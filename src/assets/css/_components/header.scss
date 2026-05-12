@@ -1,0 +1,15 @@
+@use '../_utilities' as *;
+
+.header {
+	position: sticky;
+	top: 0;
+	left: 0;
+	z-index: 100;
+	width: 100%;
+	background-color: #fff;
+	@include transition(background-color, box-shadow);
+	
+	&.is-scrolled {
+		box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+	}
+}
