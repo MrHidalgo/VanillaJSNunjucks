@@ -36,7 +36,9 @@ function buildVariables() {
     // ключ — відносний шлях від кореня vite (root: './src')
     // плагін порівнює саме з таким форматом
     const key = path.basename(pagePath); // 'index.html', 'about.html' ...
-    variables[key] = { site };
+    const pageUrl = '/' + key.replace('.html', '');
+
+    variables[key] = { site, pageUrl };
   }
 
   return variables;
@@ -80,7 +82,7 @@ export default defineConfig({
           if (/\.css$/.test(name)) return 'css/[name][extname]';
           if (/\.(png|jpe?g|gif|svg|webp|ico)$/.test(name))
             return 'images/[name][extname]';
-          if (/\.(woff2?|ttf|otf|eot)$/.test(name))
+          if (/\.(woff2?|ttf|svg|otf|eot)$/.test(name))
             return 'fonts/[name][extname]';
           return 'assets/[name][extname]';
         }
