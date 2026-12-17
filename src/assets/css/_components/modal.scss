@@ -1,9 +1,9 @@
 @use '../_utilities' as *;
 
-// Z-index scale for modals
-$z-overlay:   400;
-$z-modal:     401;
-$z-modal-close: 402;
+// Z-index scale for modals — must exceed header z-index (100 in CSS / z-[999] via Tailwind)
+$z-overlay:     1000;
+$z-modal:       1001;
+$z-modal-close: 1002;
 
 .c-modal {
 	display: none;

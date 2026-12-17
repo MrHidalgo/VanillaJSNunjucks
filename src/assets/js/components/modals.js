@@ -94,11 +94,6 @@ const Modal = (() => {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeAllModals();
     });
-    
-    // Make all modals block-level but hidden on init
-    for (const modal of document.querySelectorAll(SEL.modal)) {
-      modal.style.display = 'block';
-    }
   }
   
   return { init, openModal, closeAllModals };

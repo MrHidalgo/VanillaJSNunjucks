@@ -36,7 +36,8 @@ function buildVariables() {
     // ключ — відносний шлях від кореня vite (root: './src')
     // плагін порівнює саме з таким форматом
     const key = path.basename(pagePath); // 'index.html', 'about.html' ...
-    const pageUrl = '/' + key.replace('.html', '');
+    const name = path.basename(pagePath, '.html');
+    const pageUrl = name === 'index' ? '/' : `/${name}`;
 
     variables[key] = { site, pageUrl };
   }

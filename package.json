@@ -16,11 +16,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint ./src --ext .js",
-    "lint:fix": "eslint ./src --ext .js --fix"
+    "lint": "eslint src/**/*.js",
+    "lint:fix": "eslint src/**/*.js --fix"
   },
   "devDependencies": {
-    "@vitejs/plugin-legacy": "^7.2.1",
     "autoprefixer": "^10.4.24",
     "cssnano": "^7.1.2",
     "eslint": "^9.39.2",
@@ -40,10 +39,9 @@
     "tailwindcss": "^4.1.18",
     "vite": "^7.3.1",
     "vite-plugin-nunjucks": "^0.2.0",
-    "vite-plugin-static-copy": "^3.2.0"
+    "@eslint/js": "^9.0.0"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.1.18",
     "@tailwindcss/vite": "^4.1.18",
     "swiper": "^12.1.3"
   }
