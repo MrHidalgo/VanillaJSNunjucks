@@ -16,10 +16,10 @@ npm run build    # production build -> dist/
 npm run preview  # serve dist/ locally
 ```
 
-| Script | Purpose |
-| :-- | :-- |
+| Script                      | Purpose                                   |
+| :-------------------------- | :---------------------------------------- |
 | `npm run lint` / `lint:fix` | ESLint 9 (flat config) over `src/**/*.js` |
-| `npm test` / `test:watch` | Vitest + jsdom component tests (`tests/`) |
+| `npm test` / `test:watch`   | Vitest + jsdom component tests (`tests/`) |
 
 ## Structure
 
@@ -34,7 +34,10 @@ src/
     layouts/base.njk       base layout
     components/*.njk       header, footer, form, ...
     data/site.json         global `site` data (changes trigger full reload)
+public/                    copied as-is to dist/ (robots.txt, favicons, og image)
 tests/                     Vitest specs
+.github/workflows/ci.yml   lint, format check, tests, build on push/PR
+.husky/pre-commit          lint-staged on commit
 ```
 
 ## Templating
@@ -42,6 +45,10 @@ tests/                     Vitest specs
 - `site` (from `src/template/data/site.json`) and `pageUrl` are injected into every page by `vite.config.js`. `pageUrl` is `/` for `index.html`, `/<name>` otherwise.
 - Page-level values (`title`, `lang`, `metaDescription`, ...) are declared with `{% set %}` in the page itself and take priority.
 - To add a page: create `src/<name>.html`. It is picked up by dev and build with no config change.
+
+## SEO
+
+`meta.njk` emits title, description, canonical, Open Graph and Twitter tags from `site.json` and page-level `{% set %}` values. `sitemap.xml` is generated on build from `src/*.html` and `site.url` (exclude pages in `SITEMAP_EXCLUDE` in `vite.config.js`). Update the `Sitemap:` line in `public/robots.txt` to the real domain.
 
 ## Styling
 
@@ -51,7 +58,7 @@ tests/                     Vitest specs
 
 ## JS components
 
-Enable in `src/assets/js/main.js`. Behavior is driven by data attributes (see the doc comment at the top of each component). Initial visual state (e.g. accordion closed) is set by JS, never by inline HTML styles.
+Enable in `src/assets/js/main.js`. Behavior is driven by data attributes (see the doc comment at the top of each component). Modals manage focus (focus in, Tab trap, focus return) and the layout ships a skip-link and `prefers-reduced-motion` handling. Initial visual state (e.g. accordion closed) is set by JS, never by inline HTML styles.
 
 ## Browser support
 
@@ -60,7 +67,7 @@ Defined in `.browserslistrc`. A wider range means larger bundles.
 ## New project checklist
 
 1. Copy the template, `git init`, update `name`/`repository` in `package.json`.
-2. Edit `src/template/data/site.json` (name, meta, socials).
-3. Replace `public/` assets and `robots.txt`.
+2. Edit `src/template/data/site.json` (name, **url**, meta, socials).
+3. Add favicons and the og image to `public/assets/images/`; set the domain in `public/robots.txt`.
 4. Enable the needed components in `main.js`.
 5. `npm install && npm run lint && npm test && npm run build`.

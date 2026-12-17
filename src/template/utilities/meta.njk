@@ -8,8 +8,11 @@
 <meta name="robots"      content="{{ metaRobots or 'index, follow' }}">
 <meta name="theme-color" content="{{ site.themeColor or '#ffffff' }}">
 
+<link rel="canonical" href="{{ site.url }}{{ pageUrl or '' }}">
+
 <!-- Open Graph -->
 <meta property="og:type"        content="website">
+<meta property="og:site_name"   content="{{ site.name }}">
 <meta property="og:url"         content="{{ site.url }}{{ pageUrl or '' }}">
 <meta property="og:title"       content="{{ metaTitle or title or site.name }}">
 <meta property="og:description" content="{{ metaDescription or site.description }}">

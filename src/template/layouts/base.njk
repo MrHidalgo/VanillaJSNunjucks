@@ -40,6 +40,8 @@ Page-level змінні — передаються через {% set %} у .html
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
+
 <!-- HEADER -->
 {% block header %}
 	{% include "src/template/components/header.njk" %}
@@ -47,7 +49,7 @@ Page-level змінні — передаються через {% set %} у .html
 <!-- /HEADER -->
 
 <!-- MAIN -->
-<main id="main" class="main" {% if mainAlign %}data-main-align="{{ mainAlign }}"{% endif %}>
+<main id="main" class="main" tabindex="-1" {% if mainAlign %}data-main-align="{{ mainAlign }}"{% endif %}>
 	<div class="main__wrapper">
 		{% block content %}{% endblock %}
 	</div>

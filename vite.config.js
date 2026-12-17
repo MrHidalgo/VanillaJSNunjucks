@@ -63,9 +63,40 @@ function watchTemplateData() {
   };
 }
 
+/**
+ * Emits sitemap.xml at build time from the top-level src/*.html pages and
+ * `site.url`. Pages that should stay out of search results go in EXCLUDE.
+ */
+const SITEMAP_EXCLUDE = new Set(['404']);
+
+function sitemap() {
+  return {
+    name: 'emit-sitemap',
+    apply: 'build',
+    generateBundle() {
+      const { url } = readSiteData();
+      const base = url.replace(/\/$/, '');
+      const entries = glob
+        .sync('./src/*.html')
+        .map((f) => path.basename(f, '.html'))
+        .filter((name) => !SITEMAP_EXCLUDE.has(name))
+        .sort()
+        .map((name) => `  <url><loc>${base}${name === 'index' ? '/' : `/${name}`}</loc></url>`);
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`
+      });
+    }
+  };
+}
+
 export default defineConfig({
   base: './',
   root: './src',
+  // `root` is ./src, so Vite would otherwise look for src/public.
+  publicDir: '../public',
 
   server: {
     open: '/index.html'
@@ -94,6 +125,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     watchTemplateData(),
+    sitemap(),
     nunjucks({
       templatesDir: path.resolve(__dirname, 'src/template'),
       variables: buildVariables()

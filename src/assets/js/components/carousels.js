@@ -1,5 +1,7 @@
-import Swiper from 'swiper/bundle';
+/* eslint-disable no-unused-vars -- Swiper is used only by the commented example below; drop if unused. */
 import 'swiper/css/bundle';
+
+import Swiper from 'swiper/bundle';
 
 /**
  * Carousels initialization.

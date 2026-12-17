@@ -10,6 +10,7 @@ describe('Modal', () => {
       <div class="c-modal" id="m1">
         <div class="c-modal__container">
           <button c-modal-close-js>Close</button>
+          <a href="#x" id="last-link">Link</a>
         </div>
       </div>`;
     Modal.init();
@@ -51,5 +52,39 @@ describe('Modal', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     vi.advanceTimersByTime(250);
     expect(modal().classList.contains('is-show')).toBe(false);
+  });
+
+  it('moves focus into the modal on open and back to the trigger on close', () => {
+    const trigger = document.querySelector('[c-modal-js]');
+    trigger.focus();
+    trigger.click();
+    vi.advanceTimersByTime(60);
+    expect(document.activeElement).toBe(
+      document.querySelector('[c-modal-close-js]')
+    );
+
+    document.querySelector('[c-modal-close-js]').click();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('traps Tab inside the open modal', () => {
+    document.querySelector('[c-modal-js]').click();
+    vi.advanceTimersByTime(60);
+    document.getElementById('last-link').focus();
+
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+    document.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(
+      document.querySelector('[c-modal-close-js]')
+    );
+
+    const shiftTab = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      cancelable: true
+    });
+    document.dispatchEvent(shiftTab);
+    expect(document.activeElement).toBe(document.getElementById('last-link'));
   });
 });

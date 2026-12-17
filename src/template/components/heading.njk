@@ -5,7 +5,7 @@
 	{% set value     = props.value    or '' %}
 	{% set extraClass = props.class   or '' %}
 	
-	<h{{ level }} class="heading-h{{ classMod }}{% if extraClass %} {{ extraClass }}{% endif %}">
+	<h{{ level }}{% if props.id %} id="{{ props.id }}"{% endif %} class="heading-h{{ classMod }}{% if extraClass %} {{ extraClass }}{% endif %}">
 		{{ value | safe }}
 	</h{{ level }}>
 
