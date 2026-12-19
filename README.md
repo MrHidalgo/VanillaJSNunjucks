@@ -18,7 +18,7 @@ npm run preview  # serve dist/ locally
 
 | Script                      | Purpose                                   |
 | :-------------------------- | :---------------------------------------- |
-| `npm run lint` / `lint:fix` | ESLint 9 (flat config) over `src/**/*.js` |
+| `npm run lint` / `lint:fix` | ESLint 9 (flat config) over the whole project |
 | `npm test` / `test:watch`   | Vitest + jsdom component tests (`tests/`) |
 
 ## Structure
