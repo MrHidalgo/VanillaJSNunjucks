@@ -1,0 +1,32 @@
+@use '../_utilities' as *;
+
+// ─── ACCORDION (behaviour only) ───────────────────────────────────────────────
+// Generic open/close animation for js/components/accordion.js; the look comes
+// from the component that uses it (e.g. .c-services).
+// Height animates with grid rows 0fr → 1fr — no JS measuring, and an open item
+// follows its content on resize. The content needs exactly one child, which
+// clips while the row is collapsing — that child must have no padding or
+// border (they don't shrink, so the row could never reach 0); put spacing on
+// an element inside it.
+// Collapsing applies only after JS marks the container `.is-ready`.
+$accordion-ease:     cubic-bezier(0.22, 1, 0.36, 1);
+$accordion-duration: 0.5s;
+
+[data-accordion].is-ready [data-accordion-content] {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows $accordion-duration $accordion-ease;
+	
+	> * {
+		overflow: hidden;
+		min-height: 0;
+	}
+	
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
+
+[data-accordion].is-ready .is-active > [data-accordion-content] {
+	grid-template-rows: 1fr;
+}

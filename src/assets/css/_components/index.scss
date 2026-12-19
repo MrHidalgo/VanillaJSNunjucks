@@ -1,4 +1,8 @@
 // ─── LAYOUT ───────────────────────────────────────────────────────────────────
+// hamburger / menu come first: header.scss hides `.header__toggle` on desktop
+// and must come later in the CSS than `.c-hamburger { display: inline-flex }`.
+@forward 'hamburger';
+@forward 'menu';
 @forward 'header';
 @forward 'footer';
 
@@ -17,4 +21,6 @@
 // ─── OVERLAYS / WIDGETS ───────────────────────────────────────────────────────
 @forward 'modal';
 @forward 'dropdown';
-@forward 'carousel';
+@forward 'accordion';
+@forward 'slider';
+@forward 'video';

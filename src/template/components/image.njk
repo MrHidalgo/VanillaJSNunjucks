@@ -1,0 +1,60 @@
+{#
+─── RESPONSIVE IMAGE ──────────────────────────────────────────────
+Renders an <img> with WebP `srcset` built by scripts/images.mjs. The browser
+picks the smallest file that fits `sizes` × screen density.
+
+Pass the original path; the macro maps it to the generated files:
+  './assets/images/hero-home.jpg' → ./assets/images/opt/hero-home-{400…2560}.webp
+If an image has no generated copies (not in images.json), the original is used.
+
+Props:
+  src        original image path                                    required
+  alt        alt text ('' for decorative)                           default ''
+  width      intrinsic width  ┐ used for aspect ratio (no layout shift)
+  height     intrinsic height ┘
+  sizes      rendered width per breakpoint (see below)              default '100vw'
+  priority   true for the LCP / first-screen image:
+             eager + fetchpriority="high"                           default false
+  className  classes on the <img>
+  attrs      extra attributes string
+
+`sizes` cheat sheet (grid 1280px, gutters 20 → 80px):
+  full-bleed             '100vw'
+  full grid width        '(min-width: 1440px) 1280px, 100vw'
+  half grid width        '(min-width: 768px) 50vw, 100vw'
+  fixed slider card      '280px'
+
+USAGE:
+{% import "src/template/components/image.njk" as responsive %}
+{{ responsive.img({ src: './assets/images/hero-home.jpg', width: 1440, height: 791, priority: true }) }}
+──────────────────────────────────────────────────────────────────────────────
+#}
+{% macro img(props = {}) %}
+	{% set src       = props.src or '' %}
+	{% set name      = src | replace(r/^.*\//, '') | replace(r/\.[a-z0-9]+$/i, '') %}
+	{% set meta      = src | imageMeta %}  {# vite.config.js → images.json #}
+	{% set sizes     = props.sizes or '100vw' %}
+	{% set priority  = props.priority or false %}
+	
+	{% if meta %}
+		{# Default src: the largest width up to 1200px (what most slots need) #}
+		{% set fallback = meta.widths[0] %}
+		{% for w in meta.widths %}{% if w <= 1200 %}{% set fallback = w %}{% endif %}{% endfor %}
+		{% set srcset %}{% for w in meta.widths %}./assets/images/opt/{{ name }}-{{ w }}.webp {{ w }}w{% if not loop.last %}, {% endif %}{% endfor %}{% endset %}
+		<img src="./assets/images/opt/{{ name }}-{{ fallback }}.webp"
+		     srcset="{{ srcset | trim }}"
+		     sizes="{{ sizes }}"
+		     alt="{{ props.alt or '' }}"
+		     width="{{ props.width or meta.width }}"
+		     height="{{ props.height or meta.height }}"
+		     {% if priority %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+		     decoding="async"
+		     {%- if props.className %} class="{{ props.className }}"{% endif %}
+		     {%- if props.attrs %} {{ props.attrs | safe }}{% endif %}>
+	{% else %}
+		<img src="{{ src }}" alt="{{ props.alt or '' }}" width="{{ props.width }}" height="{{ props.height }}"
+		     {% if priority %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"
+		     {%- if props.className %} class="{{ props.className }}"{% endif %}
+		     {%- if props.attrs %} {{ props.attrs | safe }}{% endif %}>
+	{% endif %}
+{% endmacro %}

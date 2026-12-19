@@ -1,0 +1,66 @@
+# Build the Vite site and deploy dist/ to GitHub Pages.
+#
+# Started by hand (Actions → Run workflow). To deploy on every push, add
+#   push:
+#     branches: ['main']
+# under `on:` (use the project's default branch).
+#
+# Settings → Pages → Build and deployment → Source must be "GitHub Actions".
+#
+# Action versions go in pairs: upload-pages-artifact@v5 uploads with
+# upload-artifact v7, which deploy-pages@v5 can read. Mixing
+# upload-pages-artifact@v3 with deploy-pages@v5 fails with
+# 'No artifacts named "github-pages" were found'.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; queued runs are skipped, a running one finishes
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npm run lint
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # Pages serves the site from /<repo>/ — 404.html needs it for <base href>
+          SITE_BASE: /${{ github.event.repository.name }}/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: './dist'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

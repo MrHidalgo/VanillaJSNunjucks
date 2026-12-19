@@ -46,3 +46,37 @@
   }
   @error "return-value(): key '#{$key}' not found in '#{$name}'.";
 }
+
+// ─── FLUID VALUE ──────────────────────────────────────────────────────────────
+// Linear interpolation between two px sizes across a viewport range, clamped
+// at both ends:
+//   fluid(36px, 60px)                 → 36px at ≤ 320 … 60px at ≥ 1440
+//   fluid(20px, 80px, 768px, 1440px)  → custom viewport range
+//
+// Output: clamp(<min rem>, <rem> + <vw>, <max rem>)
+// • clamp() and vw work in every browser above our floor (Tailwind v4:
+//   Chrome 111 / Safari 16.4 / Firefox 128); clamp() itself landed in
+//   Chrome 79 / Safari 13.1 / Firefox 75.
+// • Min, max and the base term are rem, so the user's font-size setting and
+//   browser zoom still scale the value.
+// • Viewport units are fixed per window, not per container: use it for type
+//   and page-level spacing, not for components that live in narrow columns.
+//
+// fluid()      — any length (spacing, heights, offsets).
+// fluid-type() — font sizes: same maths + a build warning when max > 2.5 × min.
+//                Above that ratio 200% browser zoom may not double the text
+//                (WCAG 1.4.4). Spacing has no such limit, so fluid() doesn't
+//                check it.
+@function fluid($min, $max, $min-vw: 320px, $max-vw: 1440px) {
+  $slope: math.div($max - $min, $max-vw - $min-vw);
+  $intercept: $min - $slope * $min-vw;
+  @return clamp(#{to-rem($min)}, #{to-rem($intercept)} + #{$slope * 100vw}, #{to-rem($max)});
+}
+
+@function fluid-type($min, $max, $min-vw: 320px, $max-vw: 1440px) {
+  @if math.div($max, $min) > 2.5 {
+    @warn "fluid-type(#{$min}, #{$max}): max is more than 2.5× min — text may not reach 200% on browser zoom (WCAG 1.4.4).";
+  }
+
+  @return fluid($min, $max, $min-vw, $max-vw);
+}

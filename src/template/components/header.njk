@@ -1,7 +1,79 @@
-<header id="header" class="header">
+{#
+─── HEADER ────────────────────────────────────────────────────────────────────
+Sticky bar: logo + main nav (desktop) / hamburger + slide-in menu (below lg).
+
+Nav items come from `site.nav` (src/template/data/site.json):
+  { "label": "About", "href": "./about.html", "page": "about" }
+The active item is the one whose `'/' + page` equals `pageUrl` (injected by
+vite.config.js; '' for the home page). It gets aria-current="page".
+
+Sticky: `data-sticky-header` → js/components/stickyHeader.js adds `.is-scrolled`
+after `data-sticky-offset` px of scroll; styles in _components/header.scss.
+Mobile menu: js/components/mobileMenu.js · styles: _components/menu.scss.
+Colours come from --header-color / --header-bg (header.scss), so a theme is
+one data attribute away.
+──────────────────────────────────────────────────────────────────────────────
+#}
+{% import "src/template/components/logotype.njk"  as logo %}
+{% import "src/template/components/hamburger.njk" as burger %}
+
+<header id="header" class="header" data-sticky-header data-sticky-offset="1">
 	<div class="c-grid">
 		<div class="header__wrapper">
+			
+			<!-- LOGO -->
+			{{ logo.logotype({ href: './index.html', className: 'header__logo' }) }}
+			<!-- /LOGO -->
+			
+			<!-- NAVIGATION -->
+			<nav class="header__nav" aria-label="Main">
+				<ul class="header__list">
+					{% for item in site.nav %}
+						<li>
+							<a href="{{ item.href }}"
+							   class="header__link"
+							   {% if pageUrl == '/' + item.page %}aria-current="page"{% endif %}>
+								{{ item.label }}
+							</a>
+						</li>
+					{% endfor %}
+				</ul>
+			</nav>
+			<!-- /NAVIGATION -->
+			
+			<!-- MENU BUTTON (below lg) -->
+			{{ burger.hamburger({ controls: 'mobile-menu', className: 'header__toggle' }) }}
+			<!-- /MENU BUTTON -->
 		
 		</div>
 	</div>
+	
+	<!-- MOBILE MENU (below lg) -->
+	<div id="mobile-menu" class="c-menu" data-menu>
+		<div class="c-menu__backdrop" data-menu-close></div>
+		
+		<div class="c-menu__panel" role="dialog" aria-modal="true" aria-label="Menu">
+			<div class="c-menu__inner">
+				<nav class="c-menu__nav" aria-label="Main">
+					<ul class="c-menu__list">
+						{% for item in site.nav %}
+							<li class="c-menu__item" style="--i: {{ loop.index0 }};">
+								<a href="{{ item.href }}"
+								   class="c-menu__link"
+								   {% if pageUrl == '/' + item.page %}aria-current="page"{% endif %}>
+									{{ item.label }}
+								</a>
+							</li>
+						{% endfor %}
+					</ul>
+				</nav>
+				
+				<address class="c-menu__contact" style="--i: {{ site.nav | length }};">
+					{% for line in site.footer.contact.address %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+				</address>
+			</div>
+		</div>
+	</div>
+	<!-- /MOBILE MENU -->
+
 </header>

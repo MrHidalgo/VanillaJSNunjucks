@@ -1,0 +1,96 @@
+@use '../_utilities' as *;
+
+// ─── SLIDER (page sections) ──────────────────────────────────────────────
+// Carousel driven by Swiper (js/components/carousels.js, ).
+// The track bleeds past the right edge of the grid to the viewport edge, like
+// the design frame.
+//
+// Two states:
+//   • static (no JS / before init) — native horizontal scroll with snap points;
+//   • .swiper-initialized — Swiper moves the list with transforms.
+// Swiper's own CSS is not loaded: it is unlayered and would override these
+// layered styles; the few rules Swiper needs are below.
+// Gap between slides and after the last one — same as SLIDE_GAP in carousels.js
+$slide-gap: 17px;
+
+.c-slider {
+	&__track {
+		margin-right: calc(50% - 50vw);
+		padding-bottom: 4px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		
+		&::-webkit-scrollbar { display: none; }
+	}
+	
+	&__list {
+		display: flex;
+		gap: $slide-gap;
+	}
+	
+	&__slide {
+		flex: 0 0 280px;
+		scroll-snap-align: start;
+	}
+	
+	// Gap after the last slide in the native-scroll state. A zero-width
+	// item doesn't extend the scroll area, so the spacer is $slide-gap wide and
+	// pulled back over the list gap: it ends exactly $slide-gap after the last
+	// card. Once Swiper runs, slidesOffsetAfter does this instead.
+	&__list::after {
+		content: '';
+		flex: 0 0 $slide-gap;
+		margin-left: -$slide-gap;
+	}
+	
+	// ─── SWIPER ────────────────────────────────────────────────────────────────
+	// Spacing comes from Swiper's spaceBetween (inline margins) once it runs.
+	&__track.swiper-initialized {
+		position: relative;
+		overflow: hidden;
+		scroll-snap-type: none;
+		touch-action: pan-y; // vertical page scroll stays native, horizontal goes to Swiper
+	}
+	
+	&__track.swiper-initialized &__list {
+		position: relative;
+		z-index: 1;
+		gap: 0;
+		box-sizing: content-box;
+		transition-property: transform;
+		transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+		
+		&::after { content: none; }
+	}
+	
+	// ─── ARROWS ────────────────────────────────────────────────────────────────
+	&__arrow {
+		cursor: pointer;
+		display: flex;
+		padding: 8px 0;
+		border: 0;
+		background: none;
+		color: #000;
+		@include transition(opacity);
+		
+		&:hover { opacity: 0.6; }
+		
+		&:focus-visible {
+			outline: 1px solid currentColor;
+			outline-offset: 4px;
+		}
+		
+		// Start / end of the list (Swiper's navigation.disabledClass)
+		&.is-disabled {
+			cursor: default;
+			opacity: 0.25;
+		}
+		
+		// All slides fit — no navigation needed (navigation.lockClass)
+		&.is-locked {
+			visibility: hidden;
+		}
+	}
+}

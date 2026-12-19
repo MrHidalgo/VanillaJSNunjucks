@@ -20,6 +20,9 @@ Page-level змінні — передаються через {% set %} у .html
 <!DOCTYPE html>
 <html lang="{{ lang or 'en' }}">
 <head>
+	{# 404.html only: resolve ./ paths from the site root, not from the missing URL #}
+	{% if useBaseHref %}<base href="{{ basePath }}">{% endif %}
+	
 	{% block meta %}
 		{% include "src/template/utilities/meta.njk" %}
 	{% endblock %}

@@ -9,6 +9,16 @@ body {
   }
 }
 
+// ─── PAGE CANVAS ──────────────────────────────────────────────────────────────
+// The root background is what the browser paints outside the page: the iOS
+// rubber-band area above the top and, in iOS 26 Safari, the status-bar area.
+// With none set, <body>'s colour propagates there — a white strip then flashes
+// above a dark hero. Set --page-canvas to the colour of the page top (e.g. via
+// data-header-theme on <html>) and body keeps its own background.
+html {
+  background-color: var(--page-canvas, transparent);
+}
+
 html {
   -ms-overflow-style: scrollbar;
   -webkit-tap-highlight-color: transparent;

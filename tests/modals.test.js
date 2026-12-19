@@ -87,4 +87,22 @@ describe('Modal', () => {
     document.dispatchEvent(shiftTab);
     expect(document.activeElement).toBe(document.getElementById('last-link'));
   });
+
+  it('stays open after the hide animation time has passed', () => {
+    document.querySelector('[c-modal-js]').click();
+    vi.advanceTimersByTime(1000);
+    expect(modal().classList.contains('is-show')).toBe(true);
+    expect(modal().classList.contains('is-animate')).toBe(true);
+    expect(document.querySelector('.c-modal__overlay')).not.toBeNull();
+  });
+
+  it('can be re-opened right after closing', () => {
+    const trigger = document.querySelector('[c-modal-js]');
+    trigger.click();
+    vi.advanceTimersByTime(60);
+    document.querySelector('[c-modal-close-js]').click();
+    trigger.click(); // before the hide timer fires
+    vi.advanceTimersByTime(1000);
+    expect(modal().classList.contains('is-show')).toBe(true);
+  });
 });

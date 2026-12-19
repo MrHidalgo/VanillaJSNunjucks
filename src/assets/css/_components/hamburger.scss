@@ -1,0 +1,98 @@
+@use '../_utilities' as *;
+
+// ─── HAMBURGER ─────────────────────────────────────────────────────
+// "Spin" effect, ref: jonsuh.com/hamburgers (MIT). Three 2px lines in
+// currentColor; when [aria-expanded='true'] the middle line spins 225° while
+// the top line fades and the bottom one turns -90°, forming a cross.
+// State is read from aria-expanded, set by js/components/mobileMenu.js.
+$burger-width:  28px;
+$burger-line:   2px;
+$burger-gap:    8px;
+$ease-in:       cubic-bezier(0.55, 0.055, 0.675, 0.19);
+$ease-out:      cubic-bezier(0.215, 0.61, 0.355, 1);
+
+.c-hamburger {
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;   // 44 × 44 touch target
+	height: 44px;
+	margin-right: -8px; // optical: lines end on the grid edge, not the hit area
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	
+	&:focus-visible {
+		outline: 1px solid currentColor;
+		outline-offset: 2px;
+	}
+	
+	&__box {
+		position: relative;
+		display: block;
+		width: $burger-width;
+		height: $burger-line * 3 + $burger-gap * 2;
+	}
+	
+	&__inner,
+	&__inner::before,
+	&__inner::after {
+		position: absolute;
+		left: 0;
+		display: block;
+		width: 100%;
+		height: $burger-line;
+		background-color: currentColor;
+	}
+	
+	&__inner {
+		top: 50%;
+		margin-top: -($burger-line * 0.5);
+		transition: transform 0.22s $ease-in;
+		
+		&::before,
+		&::after {
+			content: '';
+		}
+		
+		&::before {
+			top: -($burger-line + $burger-gap);
+			transition: top 0.1s 0.25s ease-in, opacity 0.1s ease-in;
+		}
+		
+		&::after {
+			bottom: -($burger-line + $burger-gap);
+			transition: bottom 0.1s 0.25s ease-in, transform 0.22s $ease-in;
+		}
+	}
+	
+	// ─── OPEN ──────────────────────────────────────────────────────────────────
+	&[aria-expanded='true'] &__inner {
+		transform: rotate(225deg);
+		transition-delay: 0.12s;
+		transition-timing-function: $ease-out;
+		
+		&::before {
+			top: 0;
+			opacity: 0;
+			transition: top 0.1s ease-out, opacity 0.1s 0.12s ease-out;
+		}
+		
+		&::after {
+			bottom: 0;
+			transform: rotate(-90deg);
+			transition: bottom 0.1s ease-out, transform 0.22s 0.12s $ease-out;
+		}
+	}
+	
+	@media (prefers-reduced-motion: reduce) {
+		&__inner,
+		&__inner::before,
+		&__inner::after {
+			transition-duration: 0s !important;
+			transition-delay: 0s !important;
+		}
+	}
+}

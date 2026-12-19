@@ -1,3 +1,11 @@
+{# ─── FONTS ─────────────────────────────────────────────────────────────────
+   All fonts are self-hosted (_shared/fonts.scss). Preload the face the first
+   screen needs, so it downloads in parallel with the CSS instead of after it.
+   The path must match the url() in fonts.scss: Vite then emits one file.
+   Google Fonts only via site.googleFont (empty = off).
+   ──────────────────────────────────────────────────────────────────────── #}
+<link rel="preload" href="./assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+
 {% if site.googleFont %}
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

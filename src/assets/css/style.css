@@ -1,15 +1,14 @@
 @import "tailwindcss";
 
-:root {
-	color-scheme: light;
-	
-	font-synthesis: none;
-	text-rendering: optimizeLegibility;
-}
-
-@theme {
+/* ──────────────────────────────────────────────────────────────────────────
+   Design tokens. `static` keeps every variable in the output, so SCSS
+   components can read them via var(--…) even when no utility class uses them.
+   Add the project palette here (--color-*) as soon as the design is known.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme static {
 	--color-scheme: light;
 	
+	/* ─── BREAKPOINTS ─────────────────────────────────────────────────────── */
 	--breakpoint-sm: 23.375rem; /* 374 */
 	--breakpoint-md: 48rem; /* 768 */
 	--breakpoint-lg: 64rem; /* 1024 */
@@ -17,4 +16,63 @@
 	--breakpoint-0xl: 85.375rem; /* 1366 */
 	--breakpoint-1xl: 90rem; /* 1440 */
 	--breakpoint-2xl:	96rem; /* 1536 */
+	
+	/* ─── FONT FAMILIES ───────────────────────────────────────────────────── */
+	/* Faces are self-hosted — see _shared/fonts.scss */
+	--font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ─── BASE ─────────────────────────────────────────────────────────────── */
+@layer base {
+	:root {
+		color-scheme: light;
+		font-synthesis: none;
+		text-rendering: optimizeLegibility;
+	}
+	
+	body {
+		font-family: var(--font-sans);
+		color: #000;
+		background-color: #fff;
+	}
+	
+	img,
+	svg,
+	video {
+		display: block;
+		max-width: 100%;
+	}
+}
+
+/* ─── FLUID SPACING UTILITIES ─────────────────────────────────────────────
+   `<prop>-fl-<n>`: n px at ≥ 1440 (Figma value), scaling linearly down to
+   n / 2 at ≤ 320. Use for section-level spacing (≥ 40px); small gaps stay
+   static.   pt-fl-108 → 108px on desktop … 54px on phones.
+   At 1440: n × (0.5px + 1120px / 2240) = n px. The + 0.01px nudges the
+   middle term just above n so clamp() returns the exact max: the minifier
+   rounds the coefficients, and 107.99996px instead of 108px shifts text by a
+   sub-pixel on long pages.
+   ────────────────────────────────────────────────────────────────────────── */
+@utility pt-fl-* {
+	padding-top: clamp(calc(--value(integer) * 0.5px), calc(--value(integer) * (0.5px + (100vw - 320px) / 2240) + 0.01px), calc(--value(integer) * 1px));
+}
+
+@utility pb-fl-* {
+	padding-bottom: clamp(calc(--value(integer) * 0.5px), calc(--value(integer) * (0.5px + (100vw - 320px) / 2240) + 0.01px), calc(--value(integer) * 1px));
+}
+
+@utility py-fl-* {
+	padding-block: clamp(calc(--value(integer) * 0.5px), calc(--value(integer) * (0.5px + (100vw - 320px) / 2240) + 0.01px), calc(--value(integer) * 1px));
+}
+
+@utility mt-fl-* {
+	margin-top: clamp(calc(--value(integer) * 0.5px), calc(--value(integer) * (0.5px + (100vw - 320px) / 2240) + 0.01px), calc(--value(integer) * 1px));
+}
+
+@utility mb-fl-* {
+	margin-bottom: clamp(calc(--value(integer) * 0.5px), calc(--value(integer) * (0.5px + (100vw - 320px) / 2240) + 0.01px), calc(--value(integer) * 1px));
+}
+
+@utility gap-y-fl-* {
+	row-gap: clamp(calc(--value(integer) * 0.5px), calc(--value(integer) * (0.5px + (100vw - 320px) / 2240) + 0.01px), calc(--value(integer) * 1px));
 }

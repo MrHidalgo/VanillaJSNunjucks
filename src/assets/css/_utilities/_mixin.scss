@@ -151,6 +151,67 @@
 	}
 }
 
+// ─── LINK HOVER LINE ──────────────────────────────────────────────────────────
+// Underline that draws in from the left on hover and leaves to the right.
+// Ref: Codrops "Line Hover Styles" → 01 (link--metis).
+// The element must be able to hold an absolutely positioned pseudo-element.
+// Usage: @include link-line;               → 1px line right under the text
+// Usage: @include link-line(-6px, 1px);    → line 6px below the box
+// Usage: @include link-line(-2px, $trigger: '.card__link'); → shows when the parent is hovered
+@mixin link-line($offset: 0px, $thickness: 1px, $duration: 0.3s, $trigger: null) {
+	position: relative;
+	text-decoration: none;
+	
+	&::before {
+		content: '';
+		position: absolute;
+		top: calc(100% - #{$offset});
+		left: 0;
+		width: 100%;
+		height: $thickness;
+		background-color: currentColor;
+		pointer-events: none;
+		// Rest: collapsed towards the right edge → the line exits to the right
+		transform: scaleX(0);
+		transform-origin: 100% 50%;
+		transition: transform $duration ease;
+	}
+	
+	// Hover: grows from the left edge
+	@if $trigger {
+		// Line under a child, driven by hovering a parent (e.g. a whole card):
+		//   .card__label { @include link-line(-2px, $trigger: '.card__link'); }
+		#{$trigger}:hover &::before,
+		#{$trigger}:focus-visible &::before {
+			transform: scaleX(1);
+			transform-origin: 0% 50%;
+		}
+	} @else {
+		&:hover::before,
+		&:focus-visible::before {
+			transform: scaleX(1);
+			transform-origin: 0% 50%;
+		}
+	}
+}
+
+// ─── ANIMATIONS ───────────────────────────────────────────────────────────────
+
+// Simple from/to keyframe generator.
+// Usage: @include keyframes(fadeIn, (opacityStart: 0, opacityEnd: 1));
+@mixin keyframes($name, $options: ()) {
+	@keyframes #{$name} {
+		from {
+			opacity: map.get($options, opacityStart);
+			transform: map.get($options, transformStart);
+		}
+		to {
+			opacity: map.get($options, opacityEnd);
+			transform: map.get($options, transformEnd);
+		}
+	}
+}
+
 // ─── MEDIA QUERIES ────────────────────────────────────────────────────────────
 
 // Max-width breakpoint shorthand.

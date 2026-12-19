@@ -1,55 +1,78 @@
 /**
- * Accordion component.
+ * Accordion.
  *
- * HTML structure:
- *   <div data-accordion>
- *     <div data-accordion-item>
- *       <button data-accordion-toggle>Title</button>
- *       <div data-accordion-content>Content</div>
+ * HTML:
+ *   <div data-accordion>                         one open at a time
+ *   <div data-accordion="multiple">              items open independently
+ *     <div data-accordion-item [data-accordion-open]>
+ *       <button type="button" data-accordion-toggle>Title</button>
+ *       <div data-accordion-content><div>Content (no padding on this div)</div></div>
  *     </div>
  *   </div>
  *
+ * The height animation is pure CSS (_components/accordion.scss: grid rows
+ * 0fr → 1fr), so nothing is measured here and an open item follows its content
+ * when the viewport changes. JS only manages state:
+ *   • `.is-ready` on the container — collapsing starts only once JS runs, so
+ *     without JS every item stays readable;
+ *   • `.is-active` on the item, `aria-expanded` on the toggle;
+ *   • `inert` on closed content — its links are not focusable or read out;
+ *   • `aria-controls` / `aria-labelledby` ids, generated when missing.
+ *
  * @param {string} [selector='[data-accordion]']
+ * @returns {() => void} cleanup — removes the click listeners
  */
+let uid = 0;
+
 export default function Accordion(selector = '[data-accordion]') {
   const containers = document.querySelectorAll(selector);
-  if (!containers.length) return;
+  const cleanups = [];
 
   for (const container of containers) {
-    const items = container.querySelectorAll('[data-accordion-item]');
+    const multiple = container.dataset.accordion === 'multiple';
+    const items = [...container.querySelectorAll('[data-accordion-item]')]
+      .map((item) => ({
+        item,
+        toggle: item.querySelector('[data-accordion-toggle]'),
+        content: item.querySelector('[data-accordion-content]')
+      }))
+      .filter(({ toggle, content }) => toggle && content);
 
-    for (const item of items) {
-      const toggle = item.querySelector('[data-accordion-toggle]');
-      const content = item.querySelector('[data-accordion-content]');
+    const setState = ({ item, toggle, content }, open) => {
+      item.classList.toggle('is-active', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      content.inert = !open;
+    };
 
-      if (!toggle || !content) continue;
+    for (const entry of items) {
+      const { item, toggle, content } = entry;
 
-      // Set initial closed state via JS — not inline HTML styles
-      content.style.maxHeight = '0px';
-      content.style.overflow = 'hidden';
-      content.style.transition = 'max-height 0.3s ease';
-      toggle.setAttribute('aria-expanded', 'false');
+      // Link the toggle and the panel for assistive tech
+      uid += 1;
+      content.id ||= `accordion-panel-${uid}`;
+      toggle.id ||= `accordion-toggle-${uid}`;
+      toggle.setAttribute('aria-controls', content.id);
+      content.setAttribute('role', 'region');
+      content.setAttribute('aria-labelledby', toggle.id);
 
-      toggle.addEventListener('click', () => {
-        const isActive = item.classList.contains('is-active');
+      setState(entry, item.hasAttribute('data-accordion-open'));
 
-        // Close all siblings
-        for (const sibling of items) {
-          if (sibling === item) continue;
-          sibling.classList.remove('is-active');
-          const st = sibling.querySelector('[data-accordion-toggle]');
-          const sc = sibling.querySelector('[data-accordion-content]');
-          if (st) st.setAttribute('aria-expanded', 'false');
-          if (sc) sc.style.maxHeight = '0px';
+      const onClick = () => {
+        const open = !item.classList.contains('is-active');
+        if (open && !multiple) {
+          items
+            .filter((other) => other !== entry)
+            .forEach((other) => setState(other, false));
         }
+        setState(entry, open);
+      };
 
-        // Toggle current
-        item.classList.toggle('is-active', !isActive);
-        toggle.setAttribute('aria-expanded', String(!isActive));
-        content.style.maxHeight = isActive
-          ? '0px'
-          : `${content.scrollHeight}px`;
-      });
+      toggle.addEventListener('click', onClick);
+      cleanups.push(() => toggle.removeEventListener('click', onClick));
     }
+
+    container.classList.add('is-ready');
   }
+
+  return () => cleanups.forEach((fn) => fn());
 }

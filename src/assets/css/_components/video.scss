@@ -1,0 +1,112 @@
+@use '../_utilities' as *;
+
+// ─── VIDEO ────────────────────────────────────────────────────────
+// 16:9 box for every variant of components/video.njk:
+//   facade (YouTube / Vimeo before click) · iframe · <video> · placeholder.
+.c-video {
+	overflow: hidden;
+	position: relative;
+	aspect-ratio: 16 / 9;
+	background-color: #000;
+	
+	// Player that fills the box: iframe (after click or type 'iframe') / <video>
+	&__media,
+	iframe {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		object-fit: cover;
+	}
+	
+	// ─── FACADE ────────────────────────────────────────────────────────────────
+	&__facade {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #000;
+		
+		// Light tint so the play button reads on any poster
+		&::after {
+			@include pseudo;
+			inset: 0;
+			background-color: rgb(0 0 0 / 20%);
+			@include transition(background-color);
+		}
+		
+		&:hover::after,
+		&:focus-visible::after {
+			background-color: rgb(0 0 0 / 30%);
+		}
+		
+		&:focus-visible {
+			outline: 2px solid #fff;
+			outline-offset: -6px;
+		}
+	}
+	
+	&__poster {
+		position: absolute;
+		inset: 0;
+		@extend %img-cover;
+		@include transition(transform 0.6s ease);
+	}
+	
+	&__facade:hover &__poster {
+		transform: scale(1.03);
+	}
+	
+	// White disc with a play triangle
+	&__play {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: fluid(64px, 96px);
+		height: fluid(64px, 96px);
+		padding-left: 4px; // optical centre of the triangle
+		border-radius: 50%;
+		background-color: #fff;
+		color: #000;
+		@include transition(transform);
+		
+		svg {
+			width: 40%;
+			height: auto;
+		}
+	}
+	
+	&__facade:hover &__play,
+	&__facade:focus-visible &__play {
+		transform: scale(1.08);
+	}
+	
+	// ─── PLACEHOLDER ───────────────────────────────────────────────────────────
+	// Grey box + "VIDEO" until a film is supplied
+	&--placeholder {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--color-placeholder, #929292);
+	}
+	
+	&__label {
+		font-size: 24px;
+		font-weight: 700;
+		line-height: 28px;
+		text-transform: uppercase;
+		color: #fff;
+	}
+	
+	@media (prefers-reduced-motion: reduce) {
+		&__poster,
+		&__play {
+			transition: none;
+			transform: none !important;
+		}
+	}
+}

@@ -4,6 +4,13 @@
 	flex-shrink: 0;
 	text-decoration: none;
 	
+	// The link must have a height for the svg's `height: 100%` to resolve
+	&__btn {
+		display: flex;
+		align-items: center;
+		height: 100%;
+	}
+	
 	img,
 	svg {
 		display: block;

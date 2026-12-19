@@ -199,9 +199,12 @@
 								<path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 							</svg>
 						</button>
+						{# One child that clips the row while it collapses; spacing goes on an element inside it #}
 						<div data-accordion-content>
-							<div class="px-6 pb-5">
-								{{ p.paragraphs({ size: 'medium', value: item.a }) }}
+							<div>
+								<div class="px-6 pb-5">
+									{{ p.paragraphs({ size: 'medium', value: item.a }) }}
+								</div>
 							</div>
 						</div>
 					</div>

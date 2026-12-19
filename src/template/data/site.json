@@ -4,10 +4,23 @@
   "url": "https://sitename.com",
   "ogImage": "/assets/images/og-image.jpg",
   "themeColor": "#ffffff",
-  "googleFont": "https://fonts.googleapis.com/css2?family=Funnel+Sans:ital,wght@0,300..800;1,300..800&display=swap",
+  "googleFont": "",
   "socials": {
     "facebook": "#",
     "linkedin": "#",
     "twitter": "#"
+  },
+  "nav": [
+    {
+      "label": "Home",
+      "href": "./index.html",
+      "page": ""
+    }
+  ],
+  "footer": {
+    "contact": {
+      "address": ["Company name", "Street 1", "City"],
+      "email": "hello@sitename.com"
+    }
   }
 }

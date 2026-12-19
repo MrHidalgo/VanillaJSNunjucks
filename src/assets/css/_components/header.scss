@@ -1,15 +1,77 @@
 @use '../_utilities' as *;
 
+// ─── HEADER ───────────────────────────────────────────────────────────────────
+// Sticky bar. Colours are CSS variables — override them on `.header` (or via a
+// data-theme attribute) per project / per page.
+// `.is-scrolled` is toggled by js/components/stickyHeader.js.
+$header-height: 72px;
+
 .header {
+	--header-color: #000;
+	--header-bg: #fff;
+	--header-height: #{$header-height};
+	
 	position: sticky;
 	top: 0;
 	left: 0;
 	z-index: 100;
 	width: 100%;
-	background-color: #fff;
-	@include transition(background-color, box-shadow);
+	height: var(--header-height);
+	color: var(--header-color);
+	background-color: var(--header-bg);
+	@include transition(box-shadow);
 	
 	&.is-scrolled {
-		box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+		box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
 	}
+	
+	// Menu open: the bar stays clean over the panel
+	&.is-menu-open {
+		box-shadow: none;
+	}
+	
+	// The grid container must be full height for the wrapper's `height: 100%`
+	> .c-grid {
+		height: 100%;
+	}
+	
+	// ─── ELEMENTS ──────────────────────────────────────────────────────────────
+	&__wrapper {
+		position: relative;
+		z-index: 1; // above the mobile menu panel
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 48px;
+		height: 100%;
+	}
+	
+	// Desktop nav ↔ hamburger
+	&__nav {
+		@include adaptive(1023) {
+			display: none;
+		}
+	}
+	
+	&__toggle {
+		@include from(1024) {
+			display: none;
+		}
+	}
+	
+	&__list {
+		display: flex;
+		align-items: center;
+		gap: 32px;
+	}
+	
+	&__link {
+		color: inherit;
+		@include link-line(-6px);
+	}
+}
+
+// Anchor targets stop below the sticky bar
+:root {
+	scroll-padding-top: $header-height;
 }

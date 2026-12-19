@@ -32,6 +32,15 @@ export default [
       globals: globals.browser
     }
   },
+  // Build-time files run in Node, not the browser.
+  {
+    files: ['*.config.js', 'scripts/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: globals.node
+    }
+  },
   // Must stay last: turns off rules that conflict with Prettier.
   prettierConfig
 ];

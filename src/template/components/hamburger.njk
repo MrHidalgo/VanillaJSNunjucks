@@ -1,0 +1,32 @@
+{#
+─── HAMBURGER ──────────────────────────────────────────────────────
+Three-line menu button with the "spin" effect (ref: jonsuh.com/hamburgers).
+State comes from aria-expanded, which js/components/mobileMenu.js toggles —
+there is no separate "is-active" class to keep in sync.
+
+Props:
+  controls   id of the element the button opens          required
+  label      accessible name                             default 'Menu'
+  className  extra classes
+
+USAGE:
+{% import "src/template/components/hamburger.njk" as burger %}
+{{ burger.hamburger({ controls: 'mobile-menu', className: 'header__toggle' }) }}
+──────────────────────────────────────────────────────────────────────────────
+#}
+{% macro hamburger(props = {}) %}
+	{% set controls  = props.controls  or '' %}
+	{% set label     = props.label     or 'Menu' %}
+	{% set className = props.className or '' %}
+	
+	<button type="button"
+	        class="c-hamburger{% if className %} {{ className }}{% endif %}"
+	        aria-label="{{ label }}"
+	        aria-expanded="false"
+	        aria-controls="{{ controls }}"
+	        data-menu-toggle>
+		<span class="c-hamburger__box" aria-hidden="true">
+			<span class="c-hamburger__inner"></span>
+		</span>
+	</button>
+{% endmacro %}

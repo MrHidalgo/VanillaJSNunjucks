@@ -1,0 +1,97 @@
+{#
+─── VIDEO ─────────────────────────────────────────────────────────
+One macro for every way a film may arrive. 16:9 box, same size in
+all variants.
+
+  type 'youtube' | 'vimeo'  → click-to-load ("facade"): a poster + play button.
+       The real player (youtube-nocookie / Vimeo dnt) is created only after the
+       click by js/components/videoEmbed.js — no third-party requests or
+       cookies on page load, faster LCP. Without JS the button is a plain link
+       to the video on YouTube / Vimeo.
+  type 'file'               → self-hosted <video> with native controls.
+  type 'iframe'             → any other embed URL, lazy-loaded iframe.
+  type 'placeholder'        → grey "VIDEO" box (default).
+
+Props:
+  type       see above                                  default 'placeholder'
+  id         YouTube / Vimeo video id ('G9wb2r6-u0M')
+  src        'iframe': embed URL · 'file': video URL (or use `sources`)
+  sources    'file': [{ src, type }] for several formats
+  poster     image shown before playback (youtube / vimeo / file)
+  title      accessible name, also the iframe title     default 'Video'
+  start      'youtube': start time in seconds
+  className  extra classes
+
+USAGE:
+{% import "src/template/components/video.njk" as video %}
+{{ video.player({ type: 'youtube', id: 'G9wb2r6-u0M', poster: './assets/images/hero.jpg', title: 'Product film' }) }}
+{{ video.player({ type: 'vimeo', id: '76979871', poster: '…' }) }}
+{{ video.player({ type: 'file', src: './assets/video/film.mp4', poster: '…' }) }}
+{{ video.player({ type: 'iframe', src: 'https://…/embed/…', title: '…' }) }}
+──────────────────────────────────────────────────────────────────────────────
+#}
+{% import "src/template/components/image.njk" as responsive %}
+
+{# Shared facade: poster + play button, swapped for an iframe on click #}
+{% macro _facade(embed, link, poster, title, className) %}
+	<div class="c-video{% if className %} {{ className }}{% endif %}" data-video data-video-embed="{{ embed }}" data-video-title="{{ title }}">
+		<a class="c-video__facade" href="{{ link }}" target="_blank" rel="noopener" data-video-play aria-label="Play video: {{ title }}">
+			{% if poster %}
+				{{ responsive.img({ src: poster, width: 1280, height: 720, className: 'c-video__poster', sizes: '(min-width: 1440px) 1280px, 100vw' }) }}
+			{% endif %}
+			<span class="c-video__play" aria-hidden="true">
+				<svg width="32" height="32" viewBox="0 0 32 32" fill="none" focusable="false">
+					<path d="M11 7.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 11 7.5Z" fill="currentColor"/>
+				</svg>
+			</span>
+		</a>
+	</div>
+{% endmacro %}
+
+{% macro player(props = {}) %}
+	{% set type      = props.type      or 'placeholder' %}
+	{% set title     = props.title     or 'Video' %}
+	{% set poster    = props.poster    or '' %}
+	{% set className = props.className or '' %}
+	
+	{% if type == 'youtube' %}
+		{% set start = '&start=' + props.start if props.start else '' %}
+		{{ _facade(
+			'https://www.youtube-nocookie.com/embed/' + props.id + '?autoplay=1&rel=0&playsinline=1' + start,
+			'https://www.youtube.com/watch?v=' + props.id,
+			poster, title, className
+		) }}
+	
+	{% elif type == 'vimeo' %}
+		{{ _facade(
+			'https://player.vimeo.com/video/' + props.id + '?autoplay=1&dnt=1',
+			'https://vimeo.com/' + props.id,
+			poster, title, className
+		) }}
+	
+	{% elif type == 'file' %}
+		<div class="c-video{% if className %} {{ className }}{% endif %}">
+			<video class="c-video__media" controls playsinline preload="metadata"{% if poster %} poster="{{ poster }}"{% endif %} aria-label="{{ title }}">
+				{% if props.sources %}
+					{% for source in props.sources %}
+						<source src="{{ source.src }}" type="{{ source.type }}">
+					{% endfor %}
+				{% else %}
+					<source src="{{ props.src }}">
+				{% endif %}
+			</video>
+		</div>
+	
+	{% elif type == 'iframe' %}
+		<div class="c-video{% if className %} {{ className }}{% endif %}">
+			<iframe class="c-video__media" src="{{ props.src }}" title="{{ title }}" loading="lazy"
+			        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+			        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+		</div>
+	
+	{% else %}
+		<div class="c-video c-video--placeholder{% if className %} {{ className }}{% endif %}" role="img" aria-label="{{ title }} — coming soon">
+			<span class="c-video__label">Video</span>
+		</div>
+	{% endif %}
+{% endmacro %}

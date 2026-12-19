@@ -68,29 +68,45 @@ const Modal = (() => {
     returnFocusTo = null;
   }
 
+  // Per-modal timers, so re-opening a modal cancels its pending hide.
+  const hideTimers = new WeakMap();
+
+  function hideModal(modal) {
+    modal.classList.remove(CLS.animate);
+    clearTimeout(hideTimers.get(modal));
+    hideTimers.set(
+      modal,
+      setTimeout(() => modal.classList.remove(CLS.show), ANIMATION_DURATION)
+    );
+  }
+
   function closeAllModals() {
-    const modals = document.querySelectorAll(SEL.modal);
     const overlay = getOverlay();
 
     if (overlay) overlay.remove();
     lockScroll(false);
     restoreFocus();
 
-    for (const modal of modals) {
-      modal.classList.remove(CLS.animate);
-      setTimeout(() => modal.classList.remove(CLS.show), ANIMATION_DURATION);
-    }
+    for (const modal of document.querySelectorAll(SEL.modal)) hideModal(modal);
   }
 
   function openModal(modal, isNested = false) {
     if (!modal) return;
-    if (!isNested) closeAllModals();
 
-    // Remember the origin only for the first modal of a stack.
-    if (!getTopModal()) returnFocusTo = document.activeElement;
+    // A plain (non-nested) open replaces whatever is open — except the modal
+    // being opened, which must not be scheduled for hiding.
+    if (!isNested) {
+      for (const other of document.querySelectorAll(SEL.modal)) {
+        if (other !== modal) hideModal(other);
+      }
+    }
 
+    // Remember the origin once per stack (kept while one modal replaces another).
+    returnFocusTo ??= document.activeElement;
+
+    clearTimeout(hideTimers.get(modal));
     modal.classList.add(CLS.show);
-    // Focus after the animate class: the modal is visibility:hidden until then.
+    // Focus after the animate class: the modal is opacity 0 until then.
     setTimeout(() => {
       modal.classList.add(CLS.animate);
       moveFocusInto(modal);
@@ -102,8 +118,7 @@ const Modal = (() => {
 
   function closeModal(modal, isNested = false) {
     if (!modal) return;
-    modal.classList.remove(CLS.animate);
-    setTimeout(() => modal.classList.remove(CLS.show), ANIMATION_DURATION);
+    hideModal(modal);
     if (!isNested) closeAllModals();
   }
 

@@ -1,19 +1,6 @@
-# Allow all search engines to crawl the site
+# Crawl everything; the sitemap is generated on build from src/*.html.
+# Replace the domain with the production one (same as `url` in site.json).
 User-agent: *
+Allow: /
 
-# Disallow access to sensitive areas
-Disallow: /admin/
-Disallow: /cgi-bin/
-
-# Prevent duplicate content indexing
-Disallow: /search?q=*
-Disallow: /*?utm_*
-Disallow: /*?ref=*
-
-# Block dynamically generated Vite assets from indexing
-Disallow: /assets/*.js$
-Disallow: /assets/*.css$
-Disallow: /assets/*.map$
-
-# Sitemap Location (important for SEO)
 Sitemap: https://yourdomain.com/sitemap.xml
