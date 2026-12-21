@@ -181,6 +181,40 @@ Verify with PageSpeed Insights / Lighthouse after real content is in.
   `/` by default, `/<repo>/` in the Pages workflow. Set `SITE_BASE` at build
   time if the site lives in a sub-folder on the production server.
 
+## Workflow
+
+The order in which a project is built. Each stage ends with something that can be
+reviewed, so problems surface while they are still cheap to fix.
+
+1. **Project review.** Read the design end to end: pages, states (hover, focus,
+   error, empty), repeated blocks, fonts, colours, assets. Note gaps and
+   inconsistencies in the design and agree on them before coding.
+2. **Shared components.** Build everything reused on more than one page first:
+   header, footer, buttons, form fields, cards, section wrappers, typography
+   and spacing tokens. Add them to `ui-kit.html` so they can be checked in one place.
+3. **Desktop pages, no JS.** Assemble the pages at the 1440 reference width with
+   HTML, SCSS and Tailwind only. Everything must already look right and be
+   usable with the keyboard.
+4. **QA, round 1.** Compare against the design (spacing, type, colours), check
+   semantics, headings, alt text, and run `npm run lint`, `npm test` and `npm run build`.
+5. **Adaptive, step 1: 1440 → 1024.** Make the layout hold together down to the
+   `lg` breakpoint (laptops, small desktops, landscape tablets).
+6. **JS and logic.** Enable the components in `main.js` (menu, accordion,
+   modals, sliders, forms) and add page-specific behaviour. Add tests for
+   anything with state.
+7. **Adaptive, step 2: 1023 → 320.** Tablets and phones. Check in a real
+   browser at 768, 375 and 320, including the mobile menu and touch targets.
+8. **QA, round 2.** Re-check every page at every breakpoint with JS on:
+   forms, modals, focus order, reduced motion, console errors, broken links,
+   `sitemap.xml` and `robots.txt`.
+9. **PageSpeed Insights.** Run every page (mobile and desktop) and fix what is
+   reported: image sizes and formats, font loading, unused JS/CSS, layout
+   shift. Record the scores before launch.
+
+JS comes after the desktop and first adaptive stages on purpose: layout bugs are
+then never confused with script bugs, and components are written against a
+layout that is already final.
+
 ## New project checklist
 
 1. Copy the template, `git init`, update `name`/`repository` in `package.json`.
